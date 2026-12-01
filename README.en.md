@@ -95,6 +95,8 @@ Upstream `libaria2` is GPLv2+, imposing GPLv3/AGPLv3 §13 combination and source
 
 ## License & Scope Boundary
 
+**Separate documentation licensing:** Original documentation content included in the official documentation site for which CyberNova holds the necessary rights is additionally licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), for publication through the planned [central documentation site](https://docs.cbnv.me/anabranch-core/). This non-exclusive grant does not extend to software code, third-party materials, or separately licensed assets and does not revoke or restrict any existing license. See [ASSETS_LICENSES.md](ASSETS_LICENSES.md) and [CONTRIBUTING.md](CONTRIBUTING.md) for scope and contribution requirements.
+
 - **Licensing**: `anabranch-core` and Java glue under `aria2/src/` use [AGPL-3.0-only](LICENSE); compiled `anabranch-aria2` binary AAR distributions are licensed under **GPL-3.0-or-later** per [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md).
 - **Stateless boundary**: Designed clean-room without hard-coded URLs, persisted preferences, archive extraction/APK installation, or UI/foreground services; mirror equivalence is backed by caller-supplied `Integrity` digests.
 

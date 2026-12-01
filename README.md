@@ -95,6 +95,8 @@ Result res = dl.download(Request.of("pkg.bin", new File("out/pkg.bin")), set, Li
 
 ## 许可与独立边界
 
+**文档的独立授权：** 由 CyberNova 原创并享有相应许可权、纳入官方文档站的文档内容，在保留原有效许可的同时，另行依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权，计划通过 [统一文档站](https://docs.cbnv.me/anabranch-core/) 集中发布。此项非排他性授权不扩展至软件代码、第三方材料或单独授权资产，不撤销或限制既有许可；授权范围与贡献要求见 [ASSETS_LICENSES.md](ASSETS_LICENSES.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 - **开源协议**：`anabranch-core` 核心库及 `aria2/` 纯 Java 胶水源码均以 [AGPL-3.0-only](LICENSE) 发布；包含编译产物 `.so` 的可选 `anabranch-aria2` 二进制 AAR 整体遵循 **GPL-3.0-or-later**，第三方许可清单与源码义务见 [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md)。
 - **无状态库边界**：本库采用净室设计并保持完全无状态——不内置镜像 URL 清单、不持久化全局配置、不承担压缩包解压或 APK 安装、不构建 UI 或前台服务；镜像一致性由调用方及所提供的 `Integrity` 摘要共同保证。
 
