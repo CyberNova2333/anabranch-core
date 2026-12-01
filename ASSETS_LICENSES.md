@@ -7,7 +7,7 @@
 **上游仓库地址：** `https://github.com/CyberNova2333/anabranch-core`  
 **所对应的仓库版本及发行物：** `main` 分支（基于提交 `765db54` 及本次 v1.6.7-r4 合规更新工作树）  
 **记录覆盖范围及尚未核实部分：** 已核实本仓库全部受 Git 跟踪的纯 Java 8 核心库（`src/io/anabranch/`，零第三方依赖）、可选 `aria2/` Java 胶水与原生构建脚本、`tools/` 守卫脚本（CyberNova 唯一著作权并统一按 `AGPL-3.0-only` 授权）、`docs-site/` 自托管字体与脚本，以及 `.github/workflows/build-aria2.yml` 钉死的全部 9 个原生静态依赖源码包许可。本次审计已将 `build-aria2.yml` 中的 OpenSSL 从不兼容的 1.1.1w（OpenSSL/SSLeay 旧许可）升级为 **OpenSSL 3.5.9（Apache-2.0）**，彻底消除与 GPLv3/LGPLv3/AGPLv3 的链接冲突。未核实范围：宿主 JDK/Android SDK 与仅由手动 workflow 构建产生的未入库 AAR 二进制（发布时须随同对应源码归档一并核验）。  
-**清单最后更新日期：** `2026-11-19`  
+**清单最后更新日期：** `2026-12-01`  
 **配套附加条款：** [中文完整文本](./LICENSE-ADDITIONAL_TERMS-zh-CN.md)；[英文参考译文](./LICENSE-ADDITIONAL_TERMS-en.md)；[工程实施指南](./IMPLEMENTATION-GUIDE.zh-en.md)
 
 > **填写状态：本清单已依据本仓库实际文件、Git 提交历史与各上游/字体原始许可文本核实填写。** 四个分区的排列与配套附加条款 v1.6.7-r4 第 3.2、7.1 款一致；本清单如实记录已核实范围与未覆盖范围，不扩大或缩减任何上游有效许可证授予的权利，也不以列名方式向第三方材料追加限制。
@@ -63,6 +63,7 @@
 | `T-02`；Codex（AI 编程辅助工具） | `noreply@openai.com` | 在人类维护者（`P-01` CyberNova）指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 代码草拟、重构、文档整理、测试编写与代码审查辅助（以 Git 历史 `Co-authored-by` / 工具记录为准） | `P-01`（工具本身非版权许可授权主体） | 已核实 Git 历史中存在该工具签名记录；工具及技术账户本身不标注附加条款同意状态，权属与许可依附加条款第 1.4、1.8 款按实际人类权利人及有效许可判断 |
 | `T-03`；gemini-code-assist（AI 编程辅助工具） | `200291788+gemini-code-assist@users.noreply.github.com`（https://github.com/apps/gemini-code-assist） | 在人类维护者（`P-01` CyberNova）指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 代码草拟、重构、文档整理、测试编写与代码审查辅助（以 Git 历史 `Co-authored-by` / 工具记录为准） | `P-01`（工具本身非版权许可授权主体） | 已核实 Git 历史中存在该工具签名记录；工具及技术账户本身不标注附加条款同意状态，权属与许可依附加条款第 1.4、1.8 款按实际人类权利人及有效许可判断 |
 | `T-04`；Kimi（AI 编程辅助工具） | `noreply@moonshot.cn` | 在人类维护者（`P-01` CyberNova）指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 代码草拟、重构、文档整理、测试编写与代码审查辅助（以 Git 历史 `Co-authored-by` / 工具记录为准） | `P-01`（工具本身非版权许可授权主体） | 已核实 Git 历史中存在该工具签名记录；工具及技术账户本身不标注附加条款同意状态，权属与许可依附加条款第 1.4、1.8 款按实际人类权利人及有效许可判断 |
+| `T-05`；DeepSeek（AI 编程辅助工具） | `noreply@deepseek.com` | 在人类维护者指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 见本仓库 Git 提交历史 `Co-authored-by` / 工具记录 | 待关联实际人类主体（工具本身非版权许可授权主体） | 由工作流自 Git 历史自动登记；工具本身不标注附加条款同意状态，依 v1.6.7-r4 第 1.4、1.8 款处理 |
 
 ## 三、上游基线、依赖与第三方代码组件（含原始作者与贡献者） (Upstream Baselines, Dependencies & Third-Party Code Components)
 
