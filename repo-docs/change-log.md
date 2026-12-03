@@ -1,5 +1,15 @@
 # 指南变更记录
 
+## 2026-12-04：登记已验收的公开回放入口
+
+- 演示源码为 `62b5339298efc9eca6a163268715a58fd6c7e2d0`；[原检查](https://github.com/CyberNova2333/anabranch-core/actions/runs/47168658682) 的 JDK 17/21 全套与复跑、aria2 真下载及提交信息检查全部成功；[完整 Pages 发布](https://github.com/CyberNova2333/anabranch-core/actions/runs/47169632426) 成功。
+- 从该成功 CI 下载唯一 `github-pages` 产物，核对 GitHub API 给出的归档 SHA-256 与字节数，再执行源码绑定验证；线上 50 个完整文件与中英两个固定首页共 52 次比对全部一致。不是仅检查 HTTP 200 或自报回执。
+- 真实线上桌面、手机竖屏触控、手机横屏及英文无 JavaScript 共 4 个回放场景通过。测试了场景/策略选择、单步、键盘滑块、播放/暂停/重置、失败返回和禁用源后的选择、保留 query/hash/步骤的语言切换；实际同源响应也与同一 CI 产物逐字节相符。
+- 中英文旧文档首页、深链与无 JavaScript fallback 共 5 个场景通过；手机实际语言菜单往返保留 query/hash，单次切换各增加一个历史项，连续后退正确。验收等待实际语言 DOM 完成后断言；无 JavaScript 下保留并准确区分中央文档三个同项目脚本的预期 CSP 阻断，不能记成零网络事件。
+- `meta.json` 现在登记正式演示 URL、`playground` 模式和中英离线回放标签。本次只更新入口元数据与本记录，线上演示仍对应上述源码提交，不为元数据另发运行时。演示仍不证明真实下载、TLS、吞吐、Android 或物理设备行为。
+
+Synced through 62b5339298efc9eca6a163268715a58fd6c7e2d0（及本次入口登记）
+
 ## 2026-12-04：新增真实 Java 策略离线回放与旧文档兼容
 
 - `demo/PolicyReplay.java` 用原有 Java 8 策略生成三场景、两策略共 32 个固定输入/返回记录；浏览器提供双语单步/播放/重置，明确不执行下载、TLS 或测速。

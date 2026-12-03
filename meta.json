@@ -15,6 +15,12 @@
   "repository": "https://github.com/CyberNova2333/anabranch-core",
   "homepage": "https://anabranch-core.cbnv.me",
   "docsUrl": "https://docs.cbnv.me/anabranch-core/",
+  "demoUrl": "https://anabranch-core.cbnv.me/",
+  "demoMode": "playground",
+  "demoLabel": {
+    "zh": "离线回放：多源调度策略",
+    "en": "Offline replay: source selection"
+  },
   "license": "AGPL-3.0-only",
   "primaryLanguage": "Java",
   "techStack": [
