@@ -10,3 +10,6 @@ aria2/out-host/
 aria2/dist/
 
 # Local documentation build output
+docs-site/node_modules/
+docs-site/.vitepress/dist/
+docs-site/.vitepress/cache/

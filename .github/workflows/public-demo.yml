@@ -1,0 +1,92 @@
+name: 公开策略回放
+run-name: 策略回放 ${{ inputs.source_sha }}（发布 ${{ inputs.publish }}）
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: '已通过原检查的 main 完整提交 SHA'
+        required: true
+        type: string
+      publish:
+        description: '构建完整站点并部署至现有 Pages 域名'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-policy-replay
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pages: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: 核对精确主线、签名与原检查
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -eu
+          printf '%s' "$SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$'
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA" --jq .commit.verification.verified)" = true
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$SOURCE_SHA&event=push&per_page=30" \
+            --jq '.workflow_runs | map(select(.head_sha == env.SOURCE_SHA and .head_branch == "main" and .event == "push")) | sort_by(.created_at) | last | select(.status == "completed" and .conclusion == "success") | .id' > "$RUNNER_TEMP/original-check-run"
+          test -s "$RUNNER_TEMP/original-check-run"
+      - name: Java 8、真实本机 HTTP 与公开产物契约
+        run: sh tools/run-checks.sh
+      - name: 从实际 Java 策略构建完整站点
+        run: |
+          set -eu
+          python3 tools/public_demo.py build --publication --out "$RUNNER_TEMP/anabranch-public-site"
+          python3 tools/public_demo.py verify --publication --out "$RUNNER_TEMP/anabranch-public-site" --source-sha "$GITHUB_SHA"
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: ${{ runner.temp }}/anabranch-public-site
+
+  deploy:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: 部署前再次核对主线
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/main
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SOURCE_SHA"
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: publish

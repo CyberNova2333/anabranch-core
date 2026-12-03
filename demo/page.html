@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only; see the complete licenses linked below. -->
+<html lang="@@LANG@@" data-trace-sha="@@TRACE_SHA@@">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <meta name="description" content="@@DESCRIPTION@@">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="@@CANONICAL@@">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/replay.css">
+  <script src="/assets/replay.js" type="module"></script>
+  <title>@@TITLE@@</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="@@CANONICAL@@" aria-label="Anabranch Core">
+    <img src="/assets/mark.svg" width="36" height="36" alt=""><span>Anabranch <strong>Core</strong></span>
+  </a>
+  <nav aria-label="Navigation">
+    <a href="@@DOCS_URL@@">@@DOCS_LABEL@@</a>
+    <a id="language" href="@@OTHER_LANG_URL@@" hreflang="@@OTHER_LANG_CODE@@" lang="@@OTHER_LANG_CODE@@">@@OTHER_LANG_LABEL@@</a>
+    <a href="https://github.com/CyberNova2333/anabranch-core">GitHub</a>
+  </nav>
+</header>
+<main>
+  <section class="introduction">
+    <p class="tagline">@@TAGLINE@@</p>
+    <h1>@@INTRO@@</h1>
+    <p class="lede">@@LEDE@@</p>
+    <p class="boundary" id="execution-boundary"><span class="boundary-mark" aria-hidden="true"></span>@@BOUNDARY@@</p>
+  </section>
+  <noscript><section class="no-js"><h2>@@NOJS_TITLE@@</h2><p>@@NOJS_TEXT@@</p><p><a href="/traces.json">@@TRACE_LABEL@@</a></p></section></noscript>
+  <div class="workbench">
+    <aside class="controls" aria-describedby="execution-boundary">
+      <label for="scenario">@@SCENE_LABEL@@</label>
+      <select id="scenario" disabled><option>@@LOADING@@</option></select>
+      <p id="scenario-description" class="scenario-description">@@SCENE_NOTE@@</p>
+      <label for="policy">@@POLICY_LABEL@@</label>
+      <select id="policy" disabled>
+        <option value="fastestFirst">@@FAST_LABEL@@ · fastestFirst</option>
+        <option value="weighted">@@WEIGHT_LABEL@@ · weighted</option>
+      </select>
+      <div class="transport">
+        <button id="play" class="primary" disabled>@@PLAY@@</button>
+        <button id="next" disabled>@@NEXT@@</button>
+        <button id="previous" disabled>@@PREV@@</button>
+        <button id="reset" disabled>@@RESET@@</button>
+      </div>
+      <div class="range-heading"><label for="position">@@STEP_LABEL@@</label><output id="step-count" for="position">—</output></div>
+      <input id="position" type="range" min="0" max="0" value="0" disabled>
+      <p class="small-note">@@SCENE_NOTE@@</p>
+    </aside>
+    <section class="replay-panel">
+      <div class="panel-heading">
+        <div><h2>@@INPUT_TITLE@@</h2><p>@@INPUT_NOTE@@</p></div>
+        <span id="call-kind" class="call-kind">Policy.pick</span>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="@@INPUT_TITLE@@">
+        <table>
+          <thead><tr><th>@@SOURCE@@</th><th>@@WEIGHT@@</th><th>@@EMA@@</th><th>@@FLIGHT@@</th><th>@@FAILURES@@</th><th>@@CANDIDATE@@</th></tr></thead>
+          <tbody id="sources"></tbody>
+        </table>
+      </div>
+      <section class="result">
+        <div class="result-route"><span id="result-source" class="source-badge">—</span><span class="route-line" aria-hidden="true"></span><span id="chunk-label" class="chunk-label">Chunk</span></div>
+        <div class="result-detail">
+          <h2>@@RESULT_TITLE@@</h2>
+          <p id="result-label" class="result-label" role="status" aria-live="polite">@@LOADING@@</p>
+          <p id="reason"></p>
+          <p id="next-input" class="next-input"></p>
+        </div>
+      </section>
+      <section class="timeline-region" aria-label="@@TIMELINE_TITLE@@">
+        <h2>@@TIMELINE_TITLE@@</h2>
+        <div id="timeline" class="timeline"></div>
+      </section>
+    </section>
+  </div>
+  <section class="provenance">
+    <div><h2>@@SOURCE_TITLE@@</h2><p>@@SOURCE_TEXT@@</p>
+      <a class="commit-link" href="@@SOURCE_URL@@">@@SOURCE_LINK_LABEL@@ <code>@@SOURCE_SHORT@@</code></a>
+    </div>
+    <ul class="source-links">
+      <li><a href="/traces.json">@@TRACE_LABEL@@</a></li>
+      <li><a href="/source/Policy.java">@@POLICY_SOURCE_LABEL@@</a></li>
+      <li><a href="/source/PolicyReplay.java">@@FIXTURE_LABEL@@</a></li>
+      <li><a href="/demo-info.json">@@RECEIPT_LABEL@@</a></li>
+      <li><a href="/publication-files.json">@@MANIFEST_LABEL@@</a></li>
+    </ul>
+  </section>
+  <details class="licenses">
+    <summary>@@LICENSE_TITLE@@</summary>
+    <p>@@LICENSE_TEXT@@</p>
+    <ul>
+      <li><a href="/licenses/LICENSE">@@LICENSE_LABEL@@</a></li>
+      <li><a href="/licenses/LICENSE-ADDITIONAL_TERMS-zh-CN.md">@@TERMS_ZH@@</a></li>
+      <li><a href="/licenses/LICENSE-ADDITIONAL_TERMS-en.md">@@TERMS_EN@@</a></li>
+      <li><a href="/licenses/ASSETS_LICENSES.md">@@ASSETS_LABEL@@</a></li>
+    </ul>
+  </details>
+</main>
+<footer>@@FOOTER@@</footer>
+</body>
+</html>

@@ -32,6 +32,10 @@ sh tools/run-checks.sh
 sh aria2/native/run-host-tests.sh
 ```
 
+## 独立策略回放
+
+`demo/PolicyReplay.java` 在构建时调用真实原策略生成固定记录；`demo/replay.js` 只回放输入和返回值，不执行网络下载。入口支持双语、场景/策略选择、单步、播放、重置；许可与源码在禁用 JavaScript 时仍可读。完整构建、发布和旧文档兼容边界见 [回放发布说明](../docs/PUBLIC-DEMO.md)。日常检查还需 Node.js 22+，用于 JS 语法及静态重定向的实际脚本回归；原 Java 8 和 HTTP 检查继续保留。
+
 ## 文档站
 
 仓库静态文档站位于独立目录中，使用 VitePress 构建并通过 `@include` 与路径重写插件直接复用本目录的运行走读和代码地图，确保同一套源码导航不在两处重复维护：

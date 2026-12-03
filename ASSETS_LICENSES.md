@@ -7,7 +7,8 @@
 **上游仓库地址：** `https://github.com/CyberNova2333/anabranch-core`  
 **所对应的仓库版本及发行物：** `main` 分支（基于提交 `765db54` 及本次 v1.6.7-r4 合规更新工作树）  
 **记录覆盖范围及尚未核实部分：** 已核实本仓库全部受 Git 跟踪的纯 Java 8 核心库（`src/io/anabranch/`，零第三方依赖）、可选 `aria2/` Java 胶水与原生构建脚本、`tools/` 守卫脚本（CyberNova 唯一著作权并统一按 `AGPL-3.0-only` 授权）、`docs-site/` 自托管字体与脚本，以及 `.github/workflows/build-aria2.yml` 钉死的全部 9 个原生静态依赖源码包许可。本次审计已将 `build-aria2.yml` 中的 OpenSSL 从不兼容的 1.1.1w（OpenSSL/SSLeay 旧许可）升级为 **OpenSSL 3.5.9（Apache-2.0）**，彻底消除与 GPLv3/LGPLv3/AGPLv3 的链接冲突。未核实范围：宿主 JDK/Android SDK 与仅由手动 workflow 构建产生的未入库 AAR 二进制（发布时须随同对应源码归档一并核验）。  
-**清单最后更新日期：** `2026-12-01`  
+**清单最后更新日期：** `2026-12-04`
+
 **配套附加条款：** [中文完整文本](./LICENSE-ADDITIONAL_TERMS-zh-CN.md)；[英文参考译文](./LICENSE-ADDITIONAL_TERMS-en.md)；[工程实施指南](./IMPLEMENTATION-GUIDE.zh-en.md)
 
 > **填写状态：本清单已依据本仓库实际文件、Git 提交历史与各上游/字体原始许可文本核实填写。** 四个分区的排列与配套附加条款 v1.6.7-r4 第 3.2、7.1 款一致；本清单如实记录已核实范围与未覆盖范围，不扩大或缩减任何上游有效许可证授予的权利，也不以列名方式向第三方材料追加限制。
@@ -64,6 +65,7 @@
 | `T-03`；gemini-code-assist（AI 编程辅助工具） | `200291788+gemini-code-assist@users.noreply.github.com`（https://github.com/apps/gemini-code-assist） | 在人类维护者（`P-01` CyberNova）指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 代码草拟、重构、文档整理、测试编写与代码审查辅助（以 Git 历史 `Co-authored-by` / 工具记录为准） | `P-01`（工具本身非版权许可授权主体） | 已核实 Git 历史中存在该工具签名记录；工具及技术账户本身不标注附加条款同意状态，权属与许可依附加条款第 1.4、1.8 款按实际人类权利人及有效许可判断 |
 | `T-04`；Kimi（AI 编程辅助工具） | `noreply@moonshot.cn` | 在人类维护者（`P-01` CyberNova）指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 代码草拟、重构、文档整理、测试编写与代码审查辅助（以 Git 历史 `Co-authored-by` / 工具记录为准） | `P-01`（工具本身非版权许可授权主体） | 已核实 Git 历史中存在该工具签名记录；工具及技术账户本身不标注附加条款同意状态，权属与许可依附加条款第 1.4、1.8 款按实际人类权利人及有效许可判断 |
 | `T-05`；DeepSeek（AI 编程辅助工具） | `noreply@deepseek.com` | 在人类维护者指令、审阅与提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 见本仓库 Git 提交历史 `Co-authored-by` / 工具记录 | 待关联实际人类主体（工具本身非版权许可授权主体） | 由工作流自 Git 历史自动登记；工具本身不标注附加条款同意状态，依 v1.6.7-r4 第 1.4、1.8 款处理 |
+| `T-06`；ChatGPT（AI 编程辅助工具） | `noreply@openai.com` | 在人类维护者指令、审阅与授权提交操作下参与工程辅助（Git 字段角色：Co-authored-by） | 原创静态策略回放、Java 固定样例、构建校验、文档兼容与回归测试 | `P-01`（工具本身非版权许可授权主体） | 记录实际辅助范围；不为工具登记附加条款同意状态 |
 
 ## 三、上游基线、依赖与第三方代码组件（含原始作者与贡献者） (Upstream Baselines, Dependencies & Third-Party Code Components)
 
@@ -121,6 +123,12 @@
 本仓库不含独立二进制 Logo 资产，项目名称 `Anabranch Core` 及包坐标前缀 `io.anabranch.*` 依附加条款第五条与第八条规范真实来源陈述与命名空间防冒充边界。
 
 引用附加条款第八条（含第 8.2 款）时，完整保留资产独立性、实际权利人授权、可替换性、许可相容性及不追溯收回既有版本有效授权（第 7.8、9.3 款）等全部前提条件，不单独摘录或扩大限制。
+
+### 静态策略回放发布范围 / Static policy replay publication scope
+
+- `demo/` 的 Java 固定样例、HTML、JS、CSS 与原创线条图 `mark.svg`，以及 `tools/public_demo.py`、`tools/test_public_demo.py` 为本项目第一方软件材料，沿用本项目 AGPL-3.0-only 与现有附加条款；不借文档独立授权改授软件。
+- 浏览器产物只分发这些第一方资源、固定输入/输出记录、实际核心 Java 源文件、生成器和原始完整许可文本。不打包可选 aria2 二进制、第三方脚本、字体或其构建依赖；系统字体不作为文件分发。
+- The replay contains first-party code, an original line graphic, fixed input/output records, actual Java sources, and complete original license texts. It does not redistribute aria2 binaries, third-party scripts, or font files. Existing third-party records above retain their original component scopes.
 
 ### 文档独立许可记录 / Documentation licensing record
 

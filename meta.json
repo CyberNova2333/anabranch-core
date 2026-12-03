@@ -14,7 +14,7 @@
   "order": 9,
   "repository": "https://github.com/CyberNova2333/anabranch-core",
   "homepage": "https://anabranch-core.cbnv.me",
-  "docsUrl": "https://anabranch-core.cbnv.me/docs/",
+  "docsUrl": "https://docs.cbnv.me/anabranch-core/",
   "license": "AGPL-3.0-only",
   "primaryLanguage": "Java",
   "techStack": [
@@ -62,5 +62,5 @@
   "additionalTermsConsent": {
     "CyberNova": true
   },
-  "updatedAt": "2026-11-17"
+  "updatedAt": "2026-12-04"
 }

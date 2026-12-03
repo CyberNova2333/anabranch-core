@@ -11,10 +11,14 @@
 </p>
 
 <p align="center">
-  <a href="https://anabranch-core.cbnv.me/">在线文档站</a> · <a href="LICENSE">AGPL-3.0-only</a>
+  <a href="https://docs.cbnv.me/anabranch-core/">在线文档站</a> · <a href="https://anabranch-core.cbnv.me/">策略轨迹回放</a> · <a href="LICENSE">AGPL-3.0-only</a>
 </p>
 
 面向 **Java 8 与 Android (`minSdk 21`)** 的零第三方依赖多源分块下载库：将单个文件拆分为固定字节区间派发至多条同构镜像，提供吞吐测速选源、分块失败切源、跨源断点续传与 SHA-256 逐块/整份校验，另有独立封装的可选 `aria2` JNI 原生后端（`anabranch-aria2`）。
+
+## 公开策略回放
+
+[在线回放](https://anabranch-core.cbnv.me/) 使用构建时实际 Java 策略产生的 32 条原创固定记录，可切换冷启动、样例速度与失败处置场景，单步或播放比较两种策略。浏览器不执行下载、TLS 测试或吞吐测速；样例范围、构建命令、许可、完整产物校验和旧文档兼容见 [回放发布说明](docs/PUBLIC-DEMO.md)。
 
 ## 核心能力与下载流程
 

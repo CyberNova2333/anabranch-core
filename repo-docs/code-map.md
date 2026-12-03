@@ -9,6 +9,16 @@
 | `aria2/` | 可选原生 libaria2 Java 胶水层、JNI 实现及专属测试 | [Aria2Downloader](../aria2/src/io/anabranch/aria2/Aria2Downloader.java)、[FileBackendSelector](../aria2/src/io/anabranch/aria2/FileBackendSelector.java) | 独立 AAR 产物，共享请求接口但接管整文件多 URI 下载 |
 | `tools/` | Java 8 编译、核心依赖边界校验与 Git 钩子 | [run-checks.sh](../tools/run-checks.sh)、[check-core-boundaries.py](../tools/check-core-boundaries.py) | 守住零依赖、API 21 兼容性与单向依赖边界 |
 
+## `demo/` 与公开产物
+
+| 入口 | 职责与边界 | 验证 |
+| --- | --- | --- |
+| `demo/PolicyReplay.java` | 调用原 `Policy`，把三组固定 Stats 输入和返回值写成确定性 JSON；不创建 Engine | 实际 Java 返回序列、失败枚举与第二次执行的字节一致性 |
+| `demo/page.html`、`replay.js`、`replay.css`、`mark.svg` | 双语回放、输入表和轨迹；只消费已校验记录 | 桌面/手机横竖屏、键盘/触控、无 JS 说明 |
+| `tools/public_demo.py` | Java 构建、完整许可/源文件复制、旧文档重定向、源码回执与完整文件摘要 | 严格文件集合、字节/许可/来源核对；拒绝覆盖目录 |
+| `tools/test_public_demo.py` | 18 项执行与产物边界回归，接入原 `run-checks.sh` | 真策略输出、篡改/缺失/额外/符号链接/错误 SHA 拒绝 |
+| `.github/workflows/public-demo.yml` | main 精确签名源码与原检查准入，完整站点构建/上传/部署 | 发布前再次核对主线；不替代原 Java/native 检查 |
+
 ## `src/io/anabranch/`
 
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |

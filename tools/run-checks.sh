@@ -36,3 +36,7 @@ java -Dstdout.encoding=UTF-8 -cp "$out" ThrottleTest
 java -Dstdout.encoding=UTF-8 -cp "$out" Aria2FailoverTest
 
 echo "── 全部通过 ──"
+
+# The web replay exercises the original policies and verifies its complete publication boundary.
+node --check demo/replay.js
+python3 tools/test_public_demo.py

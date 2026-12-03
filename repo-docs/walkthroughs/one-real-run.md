@@ -67,3 +67,7 @@ sh tools/run-checks.sh
 [检查脚本](../../tools/run-checks.sh) 不依赖 mock，直接以 JDK 标准库启动本地 HTTP 测试服务器执行[单源测试](../../test/SingleSourceTest.java)、[多源测试](../../test/MultiSourceTest.java)、[限速测试](../../test/ThrottleTest.java) 与 [原生故障切换测试](../../aria2/test/Aria2FailoverTest.java)。关于各目录下文件与独立 `aria2` 后端的详细职责索引，请继续查阅[代码地图](../code-map.md) 与 [源码证据审计](../references/source-evidence.md)。
 
 证据状态：除特别标注外，本页基于当前源码已确认。
+
+## 独立观察策略输入与返回值
+
+不准备实际下载时，可打开[策略轨迹回放](https://anabranch-core.cbnv.me/)逐步观察固定样例。构建阶段由 `demo/PolicyReplay.java` 实际执行原 `Policy`；浏览器仅显示传入的 Stats、候选源和返回值，不能据此认定真实传输、TLS 或下载测速通过。失败记录是不同输入的策略观察，禁用过滤由样例调用方明确执行。构建/源码/许可与旧文档迁移边界见 [发布说明](../../docs/PUBLIC-DEMO.md)。
