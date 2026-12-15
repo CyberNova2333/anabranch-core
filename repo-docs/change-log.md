@@ -20,6 +20,12 @@ Synced through 62b5339298efc9eca6a163268715a58fd6c7e2d0（及本次入口登记�
 
 Synced through c78511e58b27d7fb697a4188854a23ca0bceb28f（及本次回放工作树）
 
+## 2026-12-03：下载器混合密钥交换
+
+- Java HTTPS、原生 TLS 和原生 SFTP 均在连接建立时指定所属协议的混合组。HTTPS 拒绝明文重定向，保留证书与主机名验证。JDK 25 与原生 OpenSSL 的回环传输、Range/重定向及不兼容对端拒绝已验证。JDK 17 的限制见引擎说明。SFTP 默认依赖已钉到含混合交换的 libssh2 开发提交；两个 ABI、两种原生组合均完成 SFTP 文件下载，经典组或错误主机指纹均被拒绝。
+
+Synced through 75ffbbffd14fdaf8d67bec58fa55e68e3fe4d70d（合并本地 WIP 工作树）
+
 ## 2026-12-03：补审 HTML 架构图与项目元数据
 
 - 触发：补齐前轮正文审查未覆盖的生成 HTML，采用 `foreground patch`；本节只涉及图示、生成源和项目元数据。

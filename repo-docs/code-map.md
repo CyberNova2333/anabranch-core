@@ -28,7 +28,7 @@
 | `Source.java` / `SourceSet.java` | 镜像 URL 解析回调、运行期禁用状态与 EMA 吞吐跟踪 | `Source.Resolver` / `onSuccess` / `available` | `Downloader`、`Policy`、`Aria2Downloader` |
 | `Policy.java` / `Stats.java` / `ChunkRef.java` | 选源算法、失败处置状态机及分块区间元数据 | `fastestFirst` / `weighted` / `Decision` | `Downloader`、`MultiSourceTest` |
 | `ResumeState.java` / `Integrity.java` | `.part`/`.meta` v2 格式读写与逐块/整份 SHA-256 契约 | `anabranch-meta/2` / `matches` / `hashFor` | `Downloader`、`SingleSourceTest` |
-| `Engine.java` / `HttpEngine.java` / `Probe.java` / `ProbeReport.java` | 只负责探头与闭区间写入的传输接口及默认 JDK 实现 | `probe` / `fetchRange` / `Accept-Encoding: identity` | `Downloader`、`SingleSourceTest` |
+| `Engine.java` / `HttpEngine.java` / `HybridTlsSocketFactory.java` / `Probe.java` / `ProbeReport.java` | 只负责探头与闭区间写入的传输接口、默认 JDK 实现与混合 TLS 工厂 | `probe` / `fetchRange` / `Accept-Encoding: identity` / `X25519MLKEM768` | `Downloader`、`SingleSourceTest` |
 | `RateLimiter.java` / `SpeedMeter.java` / `Listener.java` / `Cancellation.java` / `Logger.java` | 令牌桶限速、3 秒滑窗测速、事件回调、轮询取消与日志 | `acquire` / `onSourceSwitch` / `isCancelled` | `Downloader`、`HttpEngine`、`ThrottleTest`、`Aria2Downloader` |
 
 ## `test/`
@@ -53,7 +53,7 @@
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
 | `tools/run-checks.sh` | 串联 `--release 8` 编译、边界扫描及四套 Java 主类回归测试 | `javac --release 8` | 本地提交前检查、`.github/workflows/checks.yml` |
-| `tools/check-core-boundaries.py` | 静态核对 `src/io/anabranch/` 19 个文件的包依赖与单向分层 | `FORBIDDEN_IMPORTS` | `tools/run-checks.sh` |
+| `tools/check-core-boundaries.py` | 静态核对 `src/io/anabranch/` 各源文件的包依赖与单向分层 | `FORBIDDEN_IMPORTS` | `tools/run-checks.sh` |
 | `tools/check-commit-messages.py` / `tools/githooks/` | 强制检查提交标题格式、`文档:` 行、`Co-authored-by` 尾注与大文件守卫 | `_msgrules.py` / `commit_msg.py` | 本地 Git Hooks、`.github/workflows/checks.yml` |
 
 ## 修改入口与验证

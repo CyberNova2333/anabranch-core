@@ -13,7 +13,7 @@ import { apiSpecEn } from '../../.vitepress/data/api-spec'
 
 ### `Downloader`, `Request` & `Integrity` Contracts (`Downloader.download`) {#java-downloader-request}
 
-Zero-dependency Java 8 core (19 files, `minSdk 21` clean) with multi-mirror byte-range orchestration, 60s failure budget, `.part` + `.meta` resume, and SHA-256 verification.
+Zero-dependency Java 8 core (20 files, `minSdk 21` clean) with multi-mirror byte-range orchestration, 60s failure budget, `.part` + `.meta` resume, and SHA-256 verification.
 
 ### Custom `Engine`, `Policy` & `Source.Resolver` SPIs {#ext-engine-policy}
 

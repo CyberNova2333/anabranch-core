@@ -4,7 +4,7 @@ repoGuideSource: repo-docs/code-map.md
 
 # 源码地图与目录索引
 
-以下索引直接同步自仓库 [`repo-docs/code-map.md`](https://github.com/CyberNova2333/anabranch-core/blob/main/repo-docs/code-map.md)，列出纯 Java 核心 19 个源文件、真实 HTTP 回归测试、`aria2` 原生后端胶水及边界检查工具的准确位置。
+以下索引直接同步自仓库 [`repo-docs/code-map.md`](https://github.com/CyberNova2333/anabranch-core/blob/main/repo-docs/code-map.md)，列出纯 Java 核心 20 个源文件、真实 HTTP 回归测试、`aria2` 原生后端胶水及边界检查工具的准确位置。
 
 <!--@include: ../../repo-docs/code-map.md{2,}-->
 

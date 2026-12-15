@@ -36,7 +36,7 @@ This page documents builder configuration defaults, Android `minSdk 21` constrai
 
 ## Optional `aria2` Native Build & Host Tests
 
-Native JNI glue under `aria2/native/` pins `aria2 1.37.0` and 8 SHA-256-verified dependencies on NDK r25c:
+Native JNI glue under `aria2/native/` pins `aria2 1.37.0` and 10 SHA-256-verified dependencies on NDK r25c:
 
 ```sh
 # Build host .so and run 28 real loopback HTTP download tests

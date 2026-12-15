@@ -3,7 +3,7 @@ import type { ApiCatalogSpec } from './api-types'
 export const apiSpecZh: ApiCatalogSpec = {
   project: 'Anabranch Core · Java 8 多源分块 SDK 参考',
   subtitle:
-    '覆盖零三方依赖的纯 Java 8 多镜像分块下载核心（io.anabranch.*，19 源文件、兼容 Android minSdk 21）、自定义 Engine/Policy/Resolver 扩展契约及可选 GPL-3.0 aria2 JNI 后端。',
+    '覆盖零三方依赖的纯 Java 8 多镜像分块下载核心（io.anabranch.*，20 源文件、兼容 Android minSdk 21）、自定义 Engine/Policy/Resolver 扩展契约及可选 GPL-3.0 aria2 JNI 后端。',
   environments: [
     { label: '纯 Java 8 核心坐标', value: 'io.github.cybernova2333:anabranch-core:0.1.0' },
     { label: '可选 aria2 AAR 坐标', value: 'io.github.cybernova2333:anabranch-aria2:0.1.0' },
@@ -53,7 +53,7 @@ export const apiSpecZh: ApiCatalogSpec = {
       relatedLink: '/docs/contracts',
       relatedLabel: '查看 Result、Integrity 与探测细节',
       capabilities: [
-        '纯 Java 8（HttpURLConnection）19 个源文件零 android.* 与三方依赖，Android minSdk 21 免 desugaring 直用',
+        '纯 Java 8（HttpURLConnection）20 个源文件零 android.* 与三方依赖，Android minSdk 21 免 desugaring 直用',
         '支持 probeAll() 预检镜像一致（etagsAgree 仅作参考不阻断跨源），并区分 resumed 与 full 的 transferredBytes',
       ],
       limitations: [
@@ -223,7 +223,7 @@ export const apiSpecEn: ApiCatalogSpec = {
       relatedLink: '/en/docs/contracts',
       relatedLabel: 'Inspect Result, ProbeReport & Integrity',
       capabilities: [
-        '19 plain Java 8 files with zero android.* or third-party deps (minSdk 21 compatible without desugaring)',
+        '20 plain Java 8 files with zero android.* or third-party deps (minSdk 21 compatible without desugaring)',
         'Supports probeAll() mirror inspection and reports resumed vs full transferredBytes',
       ],
       limitations: [

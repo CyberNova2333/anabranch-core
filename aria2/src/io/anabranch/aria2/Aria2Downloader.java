@@ -60,18 +60,60 @@ public final class Aria2Downloader {
 
     private final BackendSelector selector;
     private final Logger log;
+    private final File trustedCaBundle;
+    private final String sshHostKeyHex;
 
     private Aria2Downloader(Builder b) {
         this.selector = b.selector;
         this.log = b.log;
+        this.trustedCaBundle = b.trustedCaBundle;
+        this.sshHostKeyHex = b.sshHostKeyHex;
     }
 
     public static Builder newBuilder() { return new Builder(); }
 
     public static final class Builder {
         private File stateDir;
+        private File trustedCaBundle;
+        private String sshHostKeyHex;
         private BackendSelector selector;
         private Logger log = Logger.NONE;
+
+        /** Optional PEM trust anchors for native HTTPS. When omitted aria2 uses its backend trust store. */
+        public Builder trustedCaBundle(File pem) { this.trustedCaBundle = pem; return this; }
+
+        /**
+         * Set the expected SSH host key from a trusted source. Accepts OpenSSH's
+         * SHA256: fingerprint (with or without padding) or 64 hexadecimal digits.
+         * Each SFTP mirror in this downloader must use that host key.
+         */
+        public Builder sshHostKeySha256(String fingerprint) {
+            if (fingerprint != null && fingerprint.matches("[0-9a-fA-F]{64}")) {
+                sshHostKeyHex = fingerprint.toLowerCase(java.util.Locale.ROOT);
+                return this;
+            }
+            if (fingerprint == null || !fingerprint.matches("SHA256:[A-Za-z0-9+/]{43}=?")) {
+                throw new IllegalArgumentException("SFTP 需要 SHA256: 格式的 OpenSSH 主机指纹或 64 位十六进制 SHA-256");
+            }
+            // Decode the fixed-length SHA-256 digest. java.util.Base64 requires Android API 26.
+            String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            StringBuilder hex = new StringBuilder(64);
+            int pending = 0, bits = 0;
+            for (int i = 7; i < 50; i++) {
+                pending = (pending << 6) | alphabet.indexOf(fingerprint.charAt(i));
+                bits += 6;
+                if (bits >= 8) {
+                    bits -= 8;
+                    int value = pending >> bits;
+                    hex.append(Character.forDigit(value >> 4, 16));
+                    hex.append(Character.forDigit(value & 15, 16));
+                    pending &= (1 << bits) - 1;
+                }
+            }
+            if (pending != 0) throw new IllegalArgumentException("非规范 SHA256 主机指纹");
+            sshHostKeyHex = hex.toString();
+            return this;
+        }
 
         /** 状态目录：armed 标记等落在这里。必填。 */
         public Builder stateDir(File dir) { this.stateDir = dir; return this; }
@@ -107,8 +149,18 @@ public final class Aria2Downloader {
         List<Source> avail = set.available();
         if (avail.isEmpty()) throw new IOException("没有可用的源");
         List<String> uris = new ArrayList<>(avail.size());
-        for (Source s : avail) uris.add(s.urlFor(r.key));
+        for (Source s : avail) {
+            String uri = s.urlFor(r.key);
+            if (uri != null && uri.regionMatches(true, 0, "sftp:", 0, 5) && sshHostKeyHex == null) {
+                throw new IOException("SFTP 需要主机身份校验，请配置 sshHostKeySha256");
+            }
+            uris.add(uri);
+        }
         log.log("aria2 后端：" + uris.size() + " 条源交给 aria2 调度（Policy/weight 不参与）");
+
+        if (trustedCaBundle != null && (!trustedCaBundle.isFile() || !trustedCaBundle.canRead())) {
+            throw new IOException("无法读取原生 HTTPS 信任的 PEM CA 文件");
+        }
 
         File target = r.target;
         File dir = target.getParentFile() == null ? new File(".") : target.getParentFile();
@@ -122,8 +174,9 @@ public final class Aria2Downloader {
         }
 
         armAndLoad();
-
-        long session = Aria2Native.sessionNew(new String[] {});
+        String[] tlsOptions = trustedCaBundle == null ? new String[0]
+                : new String[] {"ca-certificate", trustedCaBundle.getAbsolutePath()};
+        long session = Aria2Native.sessionNew(tlsOptions);
         if (session == 0) {
             selector.disarm();
             throw new IOException("aria2 session 建立失败");
@@ -138,6 +191,10 @@ public final class Aria2Downloader {
             // 预分配交给文件系统：fallocate 在个别文件系统上会整段卡住，
             // 而这个库的 .part 本来就允许稀疏。
             opt.add("file-allocation"); opt.add("none");
+            if (sshHostKeyHex != null) {
+                opt.add("ssh-host-key-md");
+                opt.add("sha-256=" + sshHostKeyHex);
+            }
             if (r.chunks > 0) { opt.add("split"); opt.add(String.valueOf(r.chunks)); }
 
             String gid = Aria2Native.addUri(session,

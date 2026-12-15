@@ -48,9 +48,10 @@ FORBIDDEN_RUNTIME = (
     "java.time.",
 )
 
-# 第 2 条：允许的 import 前缀。javax 只留 crypto/net 这类 Android 上确实有的，
-# 但目前 core 一个都没用到——保持空白，真要加时再显式放行，别顺手开口子。
+# 第 2 条：仅放行 HTTPS 按连接固定协议和组所需的四个 Android 21 标准 JSSE 类型。
 ALLOWED_IMPORT = ("java.", "io.anabranch.")
+TLS_TYPES = {"javax.net.ssl.HttpsURLConnection", "javax.net.ssl.SSLParameters",
+             "javax.net.ssl.SSLSocket", "javax.net.ssl.SSLSocketFactory"}
 
 # 第 4 条：Engine 的实现不许引用这些调度层类型
 ENGINE_IMPLS = ("HttpEngine.java",)
@@ -96,7 +97,7 @@ def main():
                 continue
 
             # ② 零第三方依赖
-            if not imp.startswith(ALLOWED_IMPORT):
+            if not imp.startswith(ALLOWED_IMPORT) and imp not in TLS_TYPES:
                 problems.append((path, i,
                     "core 不许引入第三方依赖：%s\n"
                     "      需要别的实现就自己写一个 Engine，见第 2 条。" % imp))

@@ -35,6 +35,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: 安装 leancrypto 的 Meson/Ninja 构建工具
+        run: sudo apt-get update -qq && sudo apt-get install -y meson ninja-build autoconf automake libtool
+
       - name: 读取版本号
         run: |
           set -euo pipefail
@@ -84,18 +87,24 @@ jobs:
             https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz
           dl gmp.tar.xz      a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898 \
             https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz
-          dl nettle.tar.gz   ccfeff981b0ca71bbd6fbcb054f407c60ffb644389a5be80d6716d5b550c6ce3 \
-            https://ftp.gnu.org/gnu/nettle/nettle-3.9.1.tar.gz
-          dl gnutls.tar.xz   f74fc5954b27d4ec6dfbb11dea987888b5b124289a3703afcada0ee520f4173e \
-            https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.3.tar.xz
+          dl nettle.tar.gz   fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5 \
+            https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz
+          dl gnutls.tar.xz   7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a \
+            https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.14.tar.xz
+          dl tasn1.tar.gz    1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87 \
+            https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz
+          dl leancrypto.tar.gz c3fe73e0e164d69e8c88c64b1649513f8e4f41c2f541614a9c4298f6368aa194 \
+            https://codeload.github.com/smuellerDD/leancrypto/tar.gz/refs/tags/v1.9.1
           dl zlib.tar.gz     9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23 \
             https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
 
           tar xzf aria2.tar.gz    && mv aria2-1.37.0            aria2-src
           tar xzf openssl.tar.gz  && mv openssl-3.5.9           openssl-src
           tar xJf gmp.tar.xz      && mv gmp-6.3.0               gmp-src
-          tar xzf nettle.tar.gz   && mv nettle-3.9.1            nettle-src
-          tar xJf gnutls.tar.xz   && mv gnutls-3.8.3            gnutls-src
+          tar xzf nettle.tar.gz   && mv nettle-3.10.2            nettle-src
+          tar xJf gnutls.tar.xz   && mv gnutls-3.8.14            gnutls-src
+          tar xzf tasn1.tar.gz    && mv libtasn1-4.21.0         tasn1-src
+          tar xzf leancrypto.tar.gz && mv leancrypto-1.9.1        leancrypto-src
           tar xzf zlib.tar.gz     && mv zlib-1.3.1              zlib-src
 
           echo "ARIA2_SRC=$PWD/aria2-src"     >> "$GITHUB_ENV"
@@ -103,18 +112,21 @@ jobs:
           echo "GMP_SRC=$PWD/gmp-src"         >> "$GITHUB_ENV"
           echo "NETTLE_SRC=$PWD/nettle-src"   >> "$GITHUB_ENV"
           echo "GNUTLS_SRC=$PWD/gnutls-src"   >> "$GITHUB_ENV"
+          echo "TASN1_SRC=$PWD/tasn1-src"     >> "$GITHUB_ENV"
+          echo "LEANCRYPTO_SRC=$PWD/leancrypto-src" >> "$GITHUB_ENV"
           echo "ZLIB_SRC=$PWD/zlib-src"       >> "$GITHUB_ENV"
 
           if [ "${ARIA2_SLIM:-0}" != "1" ]; then
             dl libxml2.tar.xz  60d74a257d1ccec0475e749cba2f21559e48139efba6ff28224357c7c798dfee \
               https://download.gnome.org/sources/libxml2/2.9/libxml2-2.9.14.tar.xz
-            dl libssh2.tar.gz  3736161e41e2693324deb38c26cfdc3efe6209d634ba4258db1cecff6a5ad461 \
-              https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.0/libssh2-1.11.0.tar.gz
+            dl libssh2.tar.gz  60daf2174560fedea1f3eb2e0f75d3272b4ad09ed4f5822b13c70769c572b595 \
+              https://codeload.github.com/libssh2/libssh2/tar.gz/2310526e5b594cf933ebffbe8e012129b87d137f
             dl sqlite.tar.gz   1c6719a148bc41cf0f2bbbe3926d7ce3f5ca09d878f1246fcc20767b175bb407 \
               https://www.sqlite.org/2023/sqlite-autoconf-3440200.tar.gz
 
             tar xJf libxml2.tar.xz  && mv libxml2-2.9.14          libxml2-src
-            tar xzf libssh2.tar.gz  && mv libssh2-1.11.0          libssh2-src
+            tar xzf libssh2.tar.gz  && mv libssh2-2310526e5b594cf933ebffbe8e012129b87d137f libssh2-src
+            (cd libssh2-src && autoreconf -fi)
             tar xzf sqlite.tar.gz   && mv sqlite-autoconf-3440200 sqlite-src
 
             echo "XML2_SRC=$PWD/libxml2-src"    >> "$GITHUB_ENV"
@@ -143,7 +155,7 @@ jobs:
         run: bash aria2/native/package-aar.sh out "out/anabranch-aria2-${VERSION}.aar" out/licenses
 
       # GPLv3 §6 / AGPLv3 §6 的「对应源码」：分发 .so 就得让同一份源码持续可得。不能只靠上游
-      # 服务器（URL 会挪），所以把 pinned tarball（全量 9 个 / 裁剪 6 个，原文件，sha256 不变）+ 本
+      # 服务器（URL 会挪），所以把锁定的上游 tarball（原文件，sha256 不变）+ 本
       # commit 的胶水与构建脚本打成一个包，发版时作为 GitHub Release 资产与 AAR
       # 并列存放。
       - name: 打对应源码包
@@ -155,7 +167,7 @@ jobs:
           cs=corresponding-source
           rm -rf "$cs"
           mkdir -p "$cs/upstream" "$cs/anabranch/aria2" "$cs/anabranch/src/io"
-          cp aria2.tar.gz openssl.tar.gz gmp.tar.xz nettle.tar.gz gnutls.tar.xz zlib.tar.gz "$cs/upstream/"
+          cp aria2.tar.gz openssl.tar.gz gmp.tar.xz nettle.tar.gz gnutls.tar.xz tasn1.tar.gz leancrypto.tar.gz zlib.tar.gz "$cs/upstream/"
           if [ "${ARIA2_SLIM:-0}" != "1" ]; then
             cp libxml2.tar.xz libssh2.tar.gz sqlite.tar.gz "$cs/upstream/"
           fi
@@ -170,6 +182,9 @@ jobs:
             echo "仓库 commit：${GITHUB_SHA}"
             echo "构建面：$( [ "${ARIA2_SLIM:-0}" = "1" ] && echo '裁剪（ARIA2_SLIM=1）' || echo '全量' )"
             echo "upstream/：静态链接进 .so 的全部上游源码 tarball（原文件；sha256 与 build-aria2.yml 硬校验值一致）"
+            if [ "${ARIA2_SLIM:-0}" != "1" ]; then
+              echo "libssh2.tar.gz：上游提交 2310526e5b594cf933ebffbe8e012129b87d137f；在解压目录运行 autoreconf -fi 后设置 SSH2_SRC。"
+            fi
             echo "anabranch/：本仓库该 commit 的 JNI 胶水、Java 侧源码、构建脚本与 workflow"
             echo
             echo "复现：解压 upstream/ 各包，按 anabranch/build-aria2.yml 的步骤设置 NDK r25c 与 *_SRC 环境变量，"

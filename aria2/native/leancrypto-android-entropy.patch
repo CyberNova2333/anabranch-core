@@ -1,0 +1,62 @@
+--- a/drng/src/meson.build
++++ b/drng/src/meson.build
+@@ -112,6 +112,10 @@
+ 	      get_option('seedsource') == 'cpu')
+ 		src += files([ 'seeded_rng_cpu.c' ])
+ 	else
++		if host_machine.system() == 'android'
++			src += files('seeded_rng_android.c')
++		endif
++
+ 		if (host_machine.system() == 'linux')
+ 			src += files([ 'seeded_rng_linux.c' ])
+ 		endif
+--- /dev/null
++++ b/drng/src/seeded_rng_android.c
+@@ -0,0 +1,46 @@
++/*
++ * Copyright (C) 2022 - 2026, Stephan Mueller <smueller@chronox.de>
++ *
++ * License: see LICENSE file in root directory
++ *
++ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESS OR IMPLIED
++ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
++ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE, ALL OF
++ * WHICH ARE HEREBY DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR BE
++ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT
++ * OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
++ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
++ * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE
++ * USE OF THIS SOFTWARE, EVEN IF NOT ADVISED OF THE POSSIBILITY OF SUCH
++ * DAMAGE.
++ */
++
++#include "lc_memcpy_secure.h"
++#include "seeded_rng.h"
++#include <errno.h>
++#include <limits.h>
++#include <stdlib.h>
++
++ssize_t get_full_entropy(uint8_t *buffer, size_t bufferlen)
++{
++	if (bufferlen > INT_MAX)
++		return -EINVAL;
++	arc4random_buf(buffer, bufferlen);
++	return (ssize_t)bufferlen;
++}
++
++void seeded_rng_noise_fini(void)
++{
++}
++
++int seeded_rng_noise_init(void)
++{
++	return 0;
++}
++
++void seeded_rng_status(char *buf, size_t len)
++{
++	lc_memcpy_secure(buf, len, "Android arc4random_buf\n", sizeof("Android arc4random_buf\n"));
++}

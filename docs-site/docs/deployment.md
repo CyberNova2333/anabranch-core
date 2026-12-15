@@ -37,7 +37,7 @@
 
 ## 可选 `aria2` 原生后端构建与宿主验证
 
-原生胶水（`aria2/native/`）基于 NDK r25c 交叉编译 `aria2 1.37.0` 及 8 个固定 sha256 的 C/C++ 依赖，提供桌面宿主实测与 CI AAR 组装两条路径：
+原生胶水（`aria2/native/`）基于 NDK r25c 交叉编译 `aria2 1.37.0` 及 10 个固定 sha256 的 C/C++ 依赖，提供桌面宿主实测与 CI AAR 组装两条路径：
 
 ```sh
 # 桌面宿主实测：编译宿主机 libaria2 .so 并跑 Aria2DownloaderTest（28 项真实 HTTP 用例）

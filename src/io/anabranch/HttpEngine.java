@@ -8,6 +8,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.channels.WritableByteChannel;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
 
 /**
  * 基于 {@link HttpURLConnection} 的引擎——<b>零第三方依赖</b>。
@@ -22,6 +24,7 @@ public final class HttpEngine implements Engine {
     private final int readTimeoutMs;
     private final String userAgent;
     private final Logger log;
+    private HybridTlsSocketFactory tlsFactory;
 
     public HttpEngine() { this(15000, 30000, "anabranch/0.1", Logger.NONE); }
 
@@ -38,8 +41,9 @@ public final class HttpEngine implements Engine {
         // 先试 HEAD。有些 CDN 对 HEAD 返回 405 或不带 Content-Length，
         // 那时退化成「带 Range: bytes=0-0 的 GET」——这一招同时验证了 Range 支持，
         // 比先 HEAD 再单独试 Range 少一次往返。
-        HttpURLConnection h = open(url, "HEAD");
+        HttpURLConnection h = null;
         try {
+            h = open(url, "HEAD", null);
             int code = h.getResponseCode();
             if (code / 100 == 2) {
                 long len = contentLength(h);
@@ -52,15 +56,14 @@ public final class HttpEngine implements Engine {
         } catch (IOException ignored) {
             // HEAD 被拒是常见的，不值得当错误报
         } finally {
-            h.disconnect();
+            if (h != null) h.disconnect();
         }
         return probeByRange(url);
     }
 
     /** 用 {@code Range: bytes=0-0} 探：206 + Content-Range 才算真支持。 */
     private Probe probeByRange(String url) throws IOException {
-        HttpURLConnection h = open(url, "GET");
-        h.setRequestProperty("Range", "bytes=0-0");
+        HttpURLConnection h = open(url, "GET", "bytes=0-0");
         try {
             int code = h.getResponseCode();
             String cr = h.getHeaderField("Content-Range");
@@ -87,8 +90,7 @@ public final class HttpEngine implements Engine {
                            WritableByteChannel out, Listener l, Cancellation c)
             throws IOException {
         final long want = endInclusive - start + 1;
-        HttpURLConnection h = open(url, "GET");
-        h.setRequestProperty("Range", "bytes=" + start + "-" + endInclusive);
+        HttpURLConnection h = open(url, "GET", "bytes=" + start + "-" + endInclusive);
         try {
             int code = h.getResponseCode();
             if (code == 200 && start > 0) {
@@ -122,15 +124,49 @@ public final class HttpEngine implements Engine {
         }
     }
 
-    private HttpURLConnection open(String url, String method) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
-        h.setRequestMethod(method);
-        h.setConnectTimeout(connectTimeoutMs);
-        h.setReadTimeout(readTimeoutMs);
-        h.setInstanceFollowRedirects(true);
-        h.setRequestProperty("User-Agent", userAgent);
-        h.setRequestProperty("Accept-Encoding", "identity"); // 压缩会让 Range 语义变味
-        return h;
+    private synchronized HybridTlsSocketFactory tlsFactory(SSLSocketFactory original) throws IOException {
+        if (tlsFactory == null || tlsFactory.delegate != original) {
+            tlsFactory = new HybridTlsSocketFactory(original);
+        }
+        return tlsFactory;
+    }
+
+    private HttpURLConnection open(String url, String method, String range) throws IOException {
+        URL next = new URL(url);
+        for (int redirects = 0; redirects <= 20; redirects++) {
+            String protocol = next.getProtocol();
+            if (!"http".equals(protocol) && !"https".equals(protocol)) throw new IOException("Expected an HTTP(S) URL");
+            HttpURLConnection h = (HttpURLConnection) next.openConnection();
+            boolean returned = false;
+            try {
+                if ("https".equals(protocol)) {
+                    if (!(h instanceof HttpsURLConnection)) throw new IOException("Expected a JSSE HTTPS connection");
+                    HttpsURLConnection secure = (HttpsURLConnection) h;
+                    secure.setSSLSocketFactory(tlsFactory(secure.getSSLSocketFactory()));
+                }
+                h.setRequestMethod(method);
+                h.setConnectTimeout(connectTimeoutMs);
+                h.setReadTimeout(readTimeoutMs);
+                h.setInstanceFollowRedirects(false);
+                h.setRequestProperty("User-Agent", userAgent);
+                h.setRequestProperty("Accept-Encoding", "identity");
+                if (range != null) h.setRequestProperty("Range", range);
+                int code = h.getResponseCode();
+                String location = h.getHeaderField("Location");
+                if (location == null || !(code == 300 || code == 301 || code == 302
+                        || code == 303 || code == 307 || code == 308)) {
+                    returned = true;
+                    return h;
+                }
+                next = new URL(next, location);
+                if ("https".equals(protocol) && !"https".equals(next.getProtocol())) {
+                    throw new IOException("HTTPS redirect requires HTTPS");
+                }
+            } finally {
+                if (!returned) h.disconnect();
+            }
+        }
+        throw new IOException("Too many HTTP redirects");
     }
 
     private static long contentLength(HttpURLConnection h) {

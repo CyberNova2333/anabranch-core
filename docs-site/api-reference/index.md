@@ -13,7 +13,7 @@ import { apiSpecZh } from '../.vitepress/data/api-spec'
 
 ### `Downloader` 协调器与 `Request` / `Integrity` 模型 (`Downloader.download`) {#java-downloader-request}
 
-19 个纯 Java 8 文件（兼容 Android `minSdk 21` 无需 desugaring），支持多镜像分块调度、60 秒纯失败重试预算与 `.part` + `anabranch-meta/2` 断点校验。
+20 个纯 Java 8 文件（兼容 Android `minSdk 21` 无需 desugaring），支持多镜像分块调度、60 秒纯失败重试预算与 `.part` + `anabranch-meta/2` 断点校验。
 
 ### 自定义 `Engine`、`Policy` 与 `Source.Resolver` 扩展契约 {#ext-engine-policy}
 

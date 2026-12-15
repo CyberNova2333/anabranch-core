@@ -27,13 +27,13 @@ features:
   - title: Resumable State & Digest Guard
     details: Persists .part and anabranch-meta/2 (.meta) with P/D/V states, same-source ETag checks, and per-chunk + whole-file SHA-256 before rename.
   - title: Clean Artifact & License Isolation
-    details: Core has 19 Java 8 files (AGPL-3.0-only, zero android.* or Java 9+ APIs). Optional aria2 JNI backend ships as a separate GPL-3.0-or-later AAR.
+    details: Core has 20 Java 8 files (AGPL-3.0-only, zero android.* or Java 9+ APIs). Optional aria2 JNI backend ships as a separate GPL-3.0-or-later AAR.
 ---
 
 ## Capabilities & Explicit Limits
 
 ::: info What Anabranch Core Delivers
-- **Zero-Dep Pure Java 8 Multi-Mirror Scheduler**: 19 `AGPL-3.0-only` source files (no `android.*`, compatible with Android `minSdk 21` without desugaring) offering `Policy.fastestFirst()`/`weighted()`, `.part` + `.meta` v2 resume, and per-chunk SHA-256 verification.
+- **Zero-Dep Pure Java 8 Multi-Mirror Scheduler**: 20 `AGPL-3.0-only` source files (no `android.*`, compatible with Android `minSdk 21` without desugaring) offering `Policy.fastestFirst()`/`weighted()`, `.part` + `.meta` v2 resume, and per-chunk SHA-256 verification.
 - **Failure-Only Retry Budgets & Pluggable SPIs**: Caps retries at 6 per chunk / `60s` failure budget without penalizing healthy slow transfers, supporting custom `Engine`, `Policy`, and `Source.Resolver`.
 - **GPL-Isolated Optional `aria2` AAR**: Separate `anabranch-aria2` artifact enables drop-in `Aria2Downloader` switching without exposing pure Java users to GPL requirements.
 :::

@@ -18,25 +18,23 @@ WORK="$GLUE_DIR/../out-host"
 mkdir -p "$WORK"
 WORK="$(cd "$WORK" && pwd)"
 SO="$WORK/libaria2-openssl.so"
-NPROC=$(nproc)
-
-# 增量：aria2 静态库编好就不重编（十几分钟 vs 秒级）；胶水改动只需重链。
-if [ -f "$SO" ] \
-   && [ "$SO" -nt "$GLUE_DIR/aria2_jni.cpp" ] \
-   && [ "$SO" -nt "$GLUE_DIR/libaria2-anabranch.map" ] \
-   && [ "$SO" -nt "$GLUE_DIR/build-host.sh" ]; then
-    echo "✓ 已是最新：$SO"
-    exit 0
-fi
-
-cd "$WORK"
-
+NPROC=${NPROC:-$(nproc)}
+TLS_PATCH="$GLUE_DIR/hybrid-tls.patch"
+exec 9>"$WORK/.build.lock"
+flock 9
+# A pristine cache must never be linked into a build that requires the patch.
+build_key=$( { sha256sum < "$TLS_PATCH"; pkg-config --modversion openssl; pkg-config --cflags --libs openssl; } | sha256sum | cut -d' ' -f1 )
+mkdir -p "$WORK/cache-$build_key"
+cd "$WORK/cache-$build_key"
 if [ ! -d aria2-src ]; then
-    echo "── 下载 aria2 1.37.0（与 Android 构建同一 sha256 pin）"
-    curl -fsSL --retry 3 -o aria2.tar.gz \
+    stage=$(mktemp -d .source-XXXXXXXX)
+    trap 'rm -rf -- "$stage"' EXIT
+    curl -fsSL --retry 3 -o "$stage/aria2.tar.gz" \
         https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0.tar.gz
-    echo "8e7021c6d5e8f8240c9cc19482e0c8589540836747744724d86bf8af5a21f0e8  aria2.tar.gz" | sha256sum -c -
-    tar xzf aria2.tar.gz && mv aria2-1.37.0 aria2-src
+    echo "8e7021c6d5e8f8240c9cc19482e0c8589540836747744724d86bf8af5a21f0e8  $stage/aria2.tar.gz" | sha256sum -c -
+    tar xzf "$stage/aria2.tar.gz" -C "$stage"
+    patch --batch --fuzz=0 -d "$stage/aria2-1.37.0" -p1 < "$TLS_PATCH"
+    mv "$stage/aria2-1.37.0" aria2-src
 fi
 
 if [ ! -f aria2-build/src/.libs/libaria2.a ]; then
@@ -56,8 +54,11 @@ if [ ! -f aria2-build/src/.libs/libaria2.a ]; then
         || { echo "✗ make 失败"; tail -40 aria2-build/make.log; exit 1; }
 fi
 
-JAVAC="$(readlink -f "$(command -v javac)")"
-JH="$(dirname "$(dirname "$JAVAC")")"
+JH=${JAVA_HOME:-}
+if [ -z "$JH" ]; then
+    JH=$(javac -J-XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p')
+    if [ ! -f "$JH/include/jni.h" ] && [ -f "$JH/../include/jni.h" ]; then JH="$JH/.."; fi
+fi
 [ -f "$JH/include/jni.h" ] || { echo "✗ 找不到 jni.h（JAVA_HOME=$JH）"; exit 1; }
 
 WSLAY="aria2-build/deps/wslay/lib/.libs/libwslay.a"
@@ -68,19 +69,19 @@ echo "── 链接 $SO"
 # --no-undefined。TLS/zlib 在宿主上动态链系统库即可——测试进程里没有第二份
 # libssl 来抢符号，且 version script 仍保证本库只导出 9 个 JNI 入口。
 g++ -shared -O2 -fPIC -std=c++17 \
-    -I"$WORK/aria2-src/src/includes" \
+    -I"$PWD/aria2-src/src/includes" \
     -I"$JH/include" -I"$JH/include/linux" \
     -fvisibility=hidden \
     "$GLUE_DIR/aria2_jni.cpp" \
     aria2-build/src/.libs/libaria2.a "$WSLAY" \
     -Wl,--version-script="$GLUE_DIR/libaria2-anabranch.map" -Wl,-Bsymbolic \
     -Wl,--no-undefined \
-    -lssl -lcrypto -lz -lpthread -ldl \
-    -o "$SO"
+    $(pkg-config --libs openssl) -lz -lpthread -ldl \
+    -o "$SO.next"
 
 # 自检（宿主版）：导出符号恰 9 个——测试载入前先确认接口面没走样。
 # GNU nm 会把版本节点本身当 ABS 符号（类型 A）列出来，llvm-nm 不会——滤掉。
-exports="$(nm -D --defined-only "$SO" | awk '$2!="A"{print $NF}' | grep -v '^$' | sed 's/@@.*//' | sort)"
+exports="$(nm -D --defined-only "$SO.next" | awk '$2!="A"{print $NF}' | grep -v '^$' | sed 's/@@.*//' | sort)"
 expect="$(printf '%s\n' \
     JNI_OnLoad \
     Java_io_anabranch_aria2_Aria2Native_sessionNew \
@@ -93,4 +94,5 @@ expect="$(printf '%s\n' \
     Java_io_anabranch_aria2_Aria2Native_errorOf | sort)"
 [ "$exports" = "$expect" ] || { echo "✗ 导出符号异常:"; diff <(echo "$expect") <(echo "$exports") || true; exit 1; }
 
+mv -f "$SO.next" "$SO"
 echo "✓ $SO ($(stat -c%s "$SO") bytes)"

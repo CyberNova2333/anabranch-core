@@ -9,7 +9,7 @@ Anabranch Core solves multi-source segmented downloading and verified delivery f
 | Multi-mirror parallel chunking | No | No | Yes (`SourceSet` + `Policy`) |
 | Per-chunk failover & circuit breaker | No | No | Yes (`RETRY_SAME` / `SWITCH_SOURCE` / disable) |
 | Same-source ETag & cross-source resume | Opaque internal state | Usually single-URL bound | `anabranch-meta/2` + `Integrity` digests |
-| Zero deps / Android `minSdk 21` | System service | Usually pulls extra libs | 19 plain Java 8 files, no desugaring |
+| Zero deps / Android `minSdk 21` | System service | Usually pulls extra libs | 20 plain Java 8 files, no desugaring |
 | Optional native accelerator | No | No | Standalone `anabranch-aria2` AAR (`libaria2`) |
 
 ## Two-Artifact Isolation
@@ -25,7 +25,7 @@ To protect pure-Java integrators from native binary bloat and GPL linking obliga
 >
 > ## Capabilities & Explicit Non-Goals
 >
-> - **What Anabranch Core Delivers**: Pure Java 8 (19 AGPL-3.0-only files, Android `minSdk 21` clean without desugaring) multi-mirror segmented transfer, failure-only retry budgets (`60s`), `.part` + `anabranch-meta/2` resume, SHA-256 verification, pluggable `Engine`/`Policy`/`Source.Resolver`, and an isolated GPL `anabranch-aria2` AAR.
+> - **What Anabranch Core Delivers**: Pure Java 8 (20 AGPL-3.0-only files, Android `minSdk 21` clean without desugaring) multi-mirror segmented transfer, failure-only retry budgets (`60s`), `.part` + `anabranch-meta/2` resume, SHA-256 verification, pluggable `Engine`/`Policy`/`Source.Resolver`, and an isolated GPL `anabranch-aria2` AAR.
 > - **Explicit Non-Goals & Limits**: Strictly stateless library—never bundles mirror URLs, saved config, archive extraction, APK installers, UI, or foreground services; `Source.maxChunks` is metadata-only today; `Aria2Downloader` serializes globally under `BUSY` and verifies `.a2part` post-download.
 >
 > **Interactive Reference**: Browse every public Java class, extension SPI, and runnable snippet in the [API & Component Reference](/en/api-reference/).

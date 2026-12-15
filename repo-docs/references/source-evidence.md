@@ -11,14 +11,14 @@
 
 ## 覆盖与排除
 
-覆盖：`src/io/anabranch/` 全部 19 个核心源文件、`test/` 3 套真实 HTTP 测试、`aria2/` Java 胶水层与 JNI 符号/开关协议、`tools/` 边界扫描与提交校验工具、`build.gradle.kts` 及 CI 流水线职责划分。
+覆盖：`src/io/anabranch/` 全部 20 个核心源文件、`test/` 3 套真实 HTTP 测试、`aria2/` Java 胶水层与 JNI 符号/开关协议、`tools/` 边界扫描与提交校验工具、`build.gradle.kts` 及 CI 流水线职责划分。
 排除：不在本地构建 Android NDK 交叉编译 `.so`（无 NDK 与网络下载 tarballs）及真机 Android instrumented 环境；不虚构未执行的 `gradle` 与宿主 `run-host-tests.sh` 运行通过结论。
 
 ## 声明与证据
 
 | Claim | Evidence | Confidence | Caveat | Used by |
 | --- | --- | --- | --- | --- |
-| 核心 19 个文件零三方依赖且兼容 API 21 | [边界检查脚本](../../tools/check-core-boundaries.py)、[检查脚本](../../tools/run-checks.sh) `--release 8` | 已确认 | 需配合调用方环境权限使用 | 总览、模块 3 |
+| 核心 20 个文件零三方依赖且兼容 API 21 | [边界检查脚本](../../tools/check-core-boundaries.py)、[检查脚本](../../tools/run-checks.sh) `--release 8` | 已确认 | 需配合调用方环境权限使用 | 总览、模块 3 |
 | 选源按 EMA 吞吐与在途并发比值决策，`Source.maxChunks` 暂未限流 | [Policy](../../src/io/anabranch/Policy.java)、[SourceSet](../../src/io/anabranch/SourceSet.java)、[Source](../../src/io/anabranch/Source.java) | 已确认 | 无块摘要时不证明镜像内容一致 | 模块 1、主流程 Step 3 |
 | 失败预算只计失败耗时，单块最多 6 次且退避上限 2000ms | [Downloader](../../src/io/anabranch/Downloader.java) `fetchOneChunk` | 已确认 | 探测阶段全源超时会直接报错，不进分块预算循环 | 模块 1 |
 | `.meta` v2 同源比 ETag，跨源只比总长与 `unit`，校验不通过不重命名 | [ResumeState](../../src/io/anabranch/ResumeState.java)、[Downloader](../../src/io/anabranch/Downloader.java) `commit` | 已确认 | `target.delete()` 后 `renameTo` 不保证跨文件系统原子性 | 主流程 Step 2–4、模块 2 |

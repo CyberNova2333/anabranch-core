@@ -31,29 +31,70 @@
 set -euo pipefail
 
 NDK="${NDK:?请设置 NDK}"
-for v in ARIA2_SRC OPENSSL_SRC GMP_SRC NETTLE_SRC GNUTLS_SRC XML2_SRC SQLITE_SRC SSH2_SRC ZLIB_SRC; do
-    [ -d "${!v:-}" ] || { echo "✗ 请设置 $v 指向已解压源码目录"; exit 1; }
+case "${ARIA2_SLIM:-}" in
+    ""|0|1) ;;
+    *) echo "✗ 无效 ARIA2_SLIM=${ARIA2_SLIM}（仅接受空、0 或 1）" >&2; exit 1 ;;
+esac
+for v in ARIA2_SRC OPENSSL_SRC GMP_SRC NETTLE_SRC TASN1_SRC GNUTLS_SRC LEANCRYPTO_SRC ZLIB_SRC; do
+    [ -d "${!v:-}" ] || { echo "✗ 请设置 $v 指向已解压源码目录" >&2; exit 1; }
 done
-GLUE_DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ "${ARIA2_SLIM:-0}" != "1" ]; then
+    for v in XML2_SRC SQLITE_SRC SSH2_SRC; do
+        [ -d "${!v:-}" ] || { echo "✗ 请设置 $v 指向已解压源码目录（全量构建需要）" >&2; exit 1; }
+    done
+fi
+GLUE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 NPROC=$(nproc)
 OUT="$(pwd)/out"
 export PATH="$TC:$PATH"
 
 # GitHub Actions 可折叠分组：configure/make 的刷屏输出点一下收起；本地跑不打。
-group_start() { if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "::group::$1"; fi; }
-group_end()   { if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "::endgroup::"; fi; }
+# 用 _GROUP_OPEN + trap 确保任何异常退出/信号都能闭合未关闭的 ::group::。
+_GROUP_OPEN=0
+group_start() {
+    group_end
+    if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "::group::$1"; fi
+    _GROUP_OPEN=1
+}
+group_end() {
+    if [ "${_GROUP_OPEN:-0}" = "1" ]; then
+        _GROUP_OPEN=0
+        if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "::endgroup::"; fi
+    fi
+}
+# Patch a private source copy shared by both TLS backends and all ABIs.
+INPUTS_DIR=$(mktemp -d)
+trap 'group_end; rm -rf -- "$INPUTS_DIR"' EXIT
+TLS_SOURCE="$INPUTS_DIR/aria2"
+LEAN_SOURCE="$INPUTS_DIR/leancrypto"
+mkdir -p "$TLS_SOURCE" "$LEAN_SOURCE"
+cp -a "$LEANCRYPTO_SRC/." "$LEAN_SOURCE/"
+patch --batch --fuzz=0 -d "$LEAN_SOURCE" -p1 < "$GLUE_DIR/leancrypto-android-entropy.patch"
+cp -a "$ARIA2_SRC/." "$TLS_SOURCE/"
+patch --batch --fuzz=0 -d "$TLS_SOURCE" -p1 < "$GLUE_DIR/hybrid-tls.patch"
+ARIA2_SRC=$TLS_SOURCE
+trap 'group_end; exit 130' INT
+trap 'group_end; exit 143' TERM
+
+run_in_dir() { # run_in_dir <dir> <cmd...>
+    local dir="$1"; shift
+    ( cd "$dir" && "$@" )
+}
 
 run_log() { # run_log <log> <cmd...> —— 输出实时 tee 到 stdout 并落盘。
     local log="$1"; shift
     local label; label="$(basename "$log" .log)"
+    local rc=0
     group_start "$label"
     if ! "$@" 2>&1 | tee "$log"; then
+        rc=${PIPESTATUS[0]:-1}
+        [ "$rc" -ne 0 ] || rc=1
         group_end
-        echo "✗ $label 失败：$*"
-        echo "── 日志尾部（$log）──"
-        tail -60 "$log"
-        exit 1
+        echo "✗ $label 失败（exit=$rc）：$*" >&2
+        echo "── 日志尾部（$log）──" >&2
+        tail -60 "$log" >&2 || true
+        exit "$rc"
     fi
     group_end
 }
@@ -64,23 +105,19 @@ run_log() { # run_log <log> <cmd...> —— 输出实时 tee 到 stdout 并落�
 xconf() { # xconf <log> <builddir> <srcdir> <host> <cc> <cxx> <extra-cflags> <prefix> [args...]
     local log="$1" builddir="$2" src="$3" host="$4" cc="$5" cxx="$6" xcflags="$7" prefix="$8"
     shift 8
-    group_start "$(basename "$log" .log)"
-    if ! ( cd "$builddir" && \
+    local extra_env=()
+    if [ -n "${XCONF_PKG_CONFIG:-}" ]; then
+        extra_env=(PKG_CONFIG="$XCONF_PKG_CONFIG")
+    fi
+    run_log "$log" run_in_dir "$builddir" \
         env -i PATH="$PATH" HOME="${HOME:-/tmp}" \
         CC="$cc" CXX="$cxx" AR="$TC/llvm-ar" RANLIB="$TC/llvm-ranlib" \
         STRIP="$TC/llvm-strip" LD="$TC/ld.lld" \
         CFLAGS="-O2 -fPIC $xcflags" CXXFLAGS="-O2 -fPIC $xcflags" \
         CPPFLAGS="-I$prefix/include" LDFLAGS="-L$prefix/lib" \
-        PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
-        bash "$src/configure" --host="$host" --prefix="$prefix" "$@" \
-        2>&1 | tee "$log" ); then
-        group_end
-        echo "✗ configure 失败：$src"
-        echo "── 日志（$log）──"
-        tail -60 "$log"
-        exit 1
-    fi
-    group_end
+        PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig" PKG_CONFIG_PATH="$prefix/lib/pkgconfig" \
+        "${extra_env[@]+"${extra_env[@]}"}" \
+        bash "$src/configure" --host="$host" --prefix="$prefix" "$@"
 }
 xmake() { # xmake <log> <dir>
     run_log "$1" make -C "$2" -j"$NPROC"
@@ -104,7 +141,8 @@ build_deps() { # build_deps <abi> <host> <cc> <cxx> <openssl-target> <extra-cfla
         -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_C_FLAGS=-w
     run_log "$OUT/logs/zlib-$abi-build.log" cmake --build "build-zlib-$abi" --target zlibstatic -j"$NPROC"
-    mkdir -p "$PREFIX/lib" "$PREFIX/include"
+    mkdir -p "$PREFIX/lib/pkgconfig" "$PREFIX/include"
+    cp "build-zlib-$abi/zlib.pc" "$PREFIX/lib/pkgconfig/"
     cp "$ZLIB_SRC/zlib.h" "build-zlib-$abi/zconf.h" "$PREFIX/include/"
     cp "build-zlib-$abi/libz.a" "$PREFIX/lib/libz.a"
 
@@ -115,14 +153,18 @@ build_deps() { # build_deps <abi> <host> <cc> <cxx> <openssl-target> <extra-cfla
     # 其余静态依赖的 $PREFIX/lib 一致；no-module/no-dso 避免静态 .so 内动态加载。
     echo "── openssl ($abi)"
     rm -rf "build-openssl-$abi" && cp -r "$OPENSSL_SRC" "build-openssl-$abi"
+    local oss_extra=()
+    if [ "$abi" = "armeabi-v7a" ]; then oss_extra=(-latomic); fi
     run_log "$OUT/logs/openssl-$abi-conf.log" \
+        run_in_dir "build-openssl-$abi" \
         env -i PATH="$PATH" HOME="${HOME:-/tmp}" ANDROID_NDK_ROOT="$NDK" ANDROID_NDK_HOME="$NDK" \
-        bash -c "cd build-openssl-$abi && ./Configure $osstarget no-shared no-tests no-module no-dso no-apps \
-            -D__ANDROID_API__=21 -fPIC -w --prefix='$PREFIX' --libdir=lib"
+        ./Configure "$osstarget" no-shared no-tests no-module no-dso no-apps \
+        -D__ANDROID_API__=21 -fPIC -w --prefix="$PREFIX" --libdir=lib \
+        "${oss_extra[@]+"${oss_extra[@]}"}"
     run_log "$OUT/logs/openssl-$abi-build.log" env ANDROID_NDK_ROOT="$NDK" ANDROID_NDK_HOME="$NDK" make -C "build-openssl-$abi" -j"$NPROC"
     run_log "$OUT/logs/openssl-$abi-inst.log" env ANDROID_NDK_ROOT="$NDK" ANDROID_NDK_HOME="$NDK" make -C "build-openssl-$abi" install_sw
 
-    if [ -n "${ARIA2_SLIM:-}" ]; then
+    if [ "${ARIA2_SLIM:-0}" = "1" ]; then
         echo "  ·（裁剪构建：跳过 libxml2 / sqlite3 / libssh2）"
         build_deps_gnutls "$abi" "$host" "$cc" "$cxx" "$depxc"
         echo "  ✓ deps-$abi 完成（裁剪）"
@@ -155,7 +197,7 @@ build_deps() { # build_deps <abi> <host> <cc> <cxx> <openssl-target> <extra-cfla
     xconf "$OUT/logs/ssh2-$abi-conf.log" "build-ssh2-$abi" "$SSH2_SRC" "$host" "$cc" "$cxx" "$depxc" "$PREFIX" \
         --enable-static --disable-shared \
         --with-crypto=openssl --with-libssl-prefix="$PREFIX" --with-libz \
-        "${ssh2_extra[@]}"
+        "${ssh2_extra[@]+"${ssh2_extra[@]}"}"
     xmake "$OUT/logs/ssh2-$abi-build.log" "build-ssh2-$abi"
     run_log "$OUT/logs/ssh2-$abi-inst.log" make -C "build-ssh2-$abi" install
 
@@ -164,7 +206,7 @@ build_deps() { # build_deps <abi> <host> <cc> <cxx> <openssl-target> <extra-cfla
     echo "  ✓ deps-$abi 完成"
 }
 
-# gnutls 链（GMP → nettle → GnuTLS）。全量与裁剪两条路径共用。
+# GnuTLS 使用 Nettle/GMP、libtasn1 及提供混合组的 leancrypto。
 build_deps_gnutls() { # build_deps_gnutls <abi> <host> <cc> <cxx> <depxc>
     local abi="$1" host="$2" cc="$3" cxx="$4" depxc="$5"
     local PREFIX="$OUT/deps/$abi"
@@ -188,18 +230,51 @@ build_deps_gnutls() { # build_deps_gnutls <abi> <host> <cc> <cxx> <depxc>
     if [ "$abi" = "armeabi-v7a" ]; then nettle_asm=(--disable-assembler); fi
     xconf "$OUT/logs/nettle-$abi-conf.log" "build-nettle-$abi" "$NETTLE_SRC" "$host" "$cc" "$cxx" "$depxc" "$PREFIX" \
         --enable-static --disable-shared --disable-documentation --disable-openssl \
-        "${nettle_asm[@]}"
+        "${nettle_asm[@]+"${nettle_asm[@]}"}"
     xmake "$OUT/logs/nettle-$abi-build.log" "build-nettle-$abi"
     run_log "$OUT/logs/nettle-$abi-inst.log" make -C "build-nettle-$abi" install
+
+    # A full backend also links OpenSSL for libssh2. Use Nettle for GnuTLS AES
+    # to avoid duplicate aes_v8_* assembly symbols in the combined Android library.
+    echo "── libtasn1 ($abi)"
+    rm -rf "build-tasn1-$abi" && mkdir "build-tasn1-$abi"
+    xconf "$OUT/logs/tasn1-$abi-conf.log" "build-tasn1-$abi" "$TASN1_SRC" "$host" "$cc" "$cxx" "$depxc" "$PREFIX" \
+        --enable-static --disable-shared --disable-doc
+    xmake "$OUT/logs/tasn1-$abi-build.log" "build-tasn1-$abi/lib"
+    run_log "$OUT/logs/tasn1-$abi-inst.log" make -C "build-tasn1-$abi/lib" install
+
+    echo "── leancrypto ($abi)"
+    local cpu=arm
+    if [ "$abi" = "arm64-v8a" ]; then cpu=aarch64; fi
+    local cross="$OUT/leancrypto-$abi.ini"
+    cat > "$cross" <<EOF
+[binaries]
+c = '$cc'
+ar = '$TC/llvm-ar'
+strip = '$TC/llvm-strip'
+[host_machine]
+system = 'android'
+cpu_family = '$cpu'
+cpu = '$cpu'
+endian = 'little'
+[properties]
+needs_exe_wrapper = true
+EOF
+    rm -rf "build-leancrypto-$abi"
+    run_log "$OUT/logs/leancrypto-$abi-conf.log" meson setup "build-leancrypto-$abi" "$LEAN_SOURCE" \
+        --cross-file "$cross" --prefix "$PREFIX" --libdir lib --default-library static \
+        -Ddisable-asm=true -Db_staticpic=true -Dapps=disabled -Dtests=disabled
+    run_log "$OUT/logs/leancrypto-$abi-build.log" meson compile -C "build-leancrypto-$abi" -j "$NPROC"
+    run_log "$OUT/logs/leancrypto-$abi-inst.log" meson install -C "build-leancrypto-$abi" --no-rebuild
 
     echo "── gnutls ($abi)"
     rm -rf "build-gnutls-$abi" && mkdir "build-gnutls-$abi"
     xconf "$OUT/logs/gnutls-$abi-conf.log" "build-gnutls-$abi" "$GNUTLS_SRC" "$host" "$cc" "$cxx" "$depxc" "$PREFIX" \
-        --enable-static --disable-shared \
-        --with-included-libtasn1 --with-included-unistring \
+        --enable-static --disable-shared --disable-hardware-acceleration \
+        --with-leancrypto --with-included-unistring \
         --without-p11-kit --without-idn --without-zlib --without-brotli --without-zstd \
         --without-tpm --without-tpm2 \
-        --disable-doc --disable-tests --disable-tools --disable-guile --disable-cxx
+        --disable-doc --disable-tests --disable-tools --disable-cxx
     xmake "$OUT/logs/gnutls-$abi-build.log" "build-gnutls-$abi"
     run_log "$OUT/logs/gnutls-$abi-inst.log" make -C "build-gnutls-$abi" install
 }
@@ -212,18 +287,20 @@ build_group() { # build_group <abi> <host> <cc> <cxx> <xcflags> <backend: openss
     echo "── aria2 ($abi/$be)"
 
     rm -rf "$BUILD" && mkdir "$BUILD"
-    local tls_args
+    local tls_args=()
     if [ "$be" = "openssl" ]; then
-        tls_args="--with-openssl --without-gnutls --without-libnettle --without-libgmp"
+        tls_args=(--with-openssl --without-gnutls --without-libnettle --without-libgmp)
     else
-        tls_args="--with-gnutls --without-openssl --with-libnettle --with-libgmp"
+        tls_args=(--with-gnutls --without-openssl --with-libnettle --with-libgmp)
     fi
-    local feat_args
-    if [ -n "${ARIA2_SLIM:-}" ]; then
-        feat_args="--without-libxml2 --without-libexpat --without-sqlite3 --without-libssh2"
+    local feat_args=()
+    if [ "${ARIA2_SLIM:-0}" = "1" ]; then
+        feat_args=(--without-libxml2 --without-libexpat --without-sqlite3 --without-libssh2)
     else
-        feat_args="--with-libxml2 --without-libexpat --with-sqlite3 --with-libssh2"
+        feat_args=(--with-libxml2 --without-libexpat --with-sqlite3 --with-libssh2)
     fi
+    local aria2_extra=()
+    if [ "$abi" = "armeabi-v7a" ]; then aria2_extra=(LIBS="-latomic"); fi
     # pkg-config 套 --static：静态链时 configure 的探测链接需要 Libs.private
     # （openssl.pc 的 -ldl 等），否则误报找不到库。
     local pcwrap="$OUT/pkg-config-static"
@@ -232,70 +309,64 @@ build_group() { # build_group <abi> <host> <cc> <cxx> <xcflags> <backend: openss
     # --enable-libaria2：把公开 session API（aria2api.cc 等）编进同一个
     # src/.libs/libaria2.a——胶水走 <aria2/aria2.h>，不引任何 aria2 内部头。
     # aria2 的 configure 同样必须 out-of-tree（在 $BUILD 里跑）。
-    group_start "aria2-$abi-$be-conf"
-    ( cd "$BUILD" && \
-        env -i PATH="$PATH" HOME="${HOME:-/tmp}" \
-        CC="$cc" CXX="$cxx" AR="$TC/llvm-ar" RANLIB="$TC/llvm-ranlib" \
-        STRIP="$TC/llvm-strip" LD="$TC/ld.lld" \
-        CFLAGS="-O2 -fPIC $xcflags" \
-        CXXFLAGS="-O2 -fPIC $xcflags" \
-        CPPFLAGS="-I$PREFIX/include" LDFLAGS="-L$PREFIX/lib" \
-        PKG_CONFIG="$pcwrap" PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" \
-        bash "$ARIA2_SRC/configure" --host="$host" --prefix="$PREFIX" \
-            --enable-static --disable-shared --enable-libaria2 \
-            $tls_args $feat_args \
-            --without-libuv --without-libcares \
-            --with-libz \
-            --without-jemalloc --without-tcmalloc --without-appletls \
-            --without-wintls --without-libgcrypt \
-            2>&1 | tee "$OUT/logs/aria2-$abi-$be-conf.log" ) \
-        || { group_end; echo "✗ aria2 configure 失败 ($abi/$be)"; tail -60 "$OUT/logs/aria2-$abi-$be-conf.log"; exit 1; }
-    group_end
+    XCONF_PKG_CONFIG="$pcwrap" xconf "$OUT/logs/aria2-$abi-$be-conf.log" \
+        "$BUILD" "$ARIA2_SRC" "$host" "$cc" "$cxx" "$xcflags" "$PREFIX" \
+        --enable-static --disable-shared --enable-libaria2 \
+        "${tls_args[@]}" "${feat_args[@]}" \
+        --without-libuv --without-libcares \
+        --with-libz \
+        --without-jemalloc --without-tcmalloc --without-appletls \
+        --without-wintls --without-libgcrypt \
+        "${aria2_extra[@]+"${aria2_extra[@]}"}"
     # 顶层 make：aria2 自带的 deps/wslay 要先于 src 编（configure 检测
     # WebSocket:yes）；只编 src 会因找不到 wslay 在链接处失败。
     run_log "$OUT/logs/aria2-$abi-$be-build.log" make -C "$BUILD" -j"$NPROC"
 
     local LIBARIA2="$BUILD/src/.libs/libaria2.a"
-    [ -f "$LIBARIA2" ] || { echo "✗ 找不到 $LIBARIA2"; exit 1; }
+    [ -f "$LIBARIA2" ] || { echo "✗ 找不到 $LIBARIA2" >&2; exit 1; }
 
     # 最终链接：libaria2.a + JNI 胶水 → libaria2-<be>.so
     # SONAME 与 Java 侧 System.loadLibrary("aria2-<be>") 一一对应。
     local SONAME="libaria2-${be}.so"
     local compat=()
     local extra_libs=()
+    local xcflags_arr=()
+    if [ -n "$xcflags" ]; then
+        read -ra xcflags_arr <<< "$xcflags"
+    fi
     if [ "$abi" = "armeabi-v7a" ]; then
         compat=("$GLUE_DIR/compat_arm.c")
         extra_libs=(-latomic)
     fi
     local deplibs
-    if [ -n "${ARIA2_SLIM:-}" ]; then
+    if [ "${ARIA2_SLIM:-0}" = "1" ]; then
         # 裁剪面：没有 ssh2 之后，gnutls 后端连 OpenSSL 都不需要了——
         # 它原本只供 libssh2 的加密原语。
         if [ "$be" = "openssl" ]; then
             deplibs="libssl.a libcrypto.a libz.a"
         else
-            deplibs="libgnutls.a libhogweed.a libnettle.a libgmp.a libz.a"
+            deplibs="libgnutls.a libtasn1.a libleancrypto.a libhogweed.a libnettle.a libgmp.a libz.a"
         fi
     elif [ "$be" = "openssl" ]; then
         deplibs="libssl.a libcrypto.a libssh2.a libxml2.a libsqlite3.a libz.a"
     else
-        deplibs="libgnutls.a libhogweed.a libnettle.a libgmp.a libssh2.a libssl.a libcrypto.a libxml2.a libsqlite3.a libz.a"
+        deplibs="libgnutls.a libtasn1.a libleancrypto.a libhogweed.a libnettle.a libgmp.a libssh2.a libssl.a libcrypto.a libxml2.a libsqlite3.a libz.a"
     fi
     local dl=()
     for l in $deplibs; do dl+=("$PREFIX/lib/$l"); done
     # WebSocket 是 aria2 自带 deps/wslay，libaria2.a 引它；最终链接必须带上。
     local wslay="$BUILD/deps/wslay/lib/.libs/libwslay.a"
-    [ -f "$wslay" ] || { echo "✗ 缺 wslay 静态库（需先 make $BUILD 顶层）"; exit 1; }
+    [ -f "$wslay" ] || { echo "✗ 缺 wslay 静态库（需先 make $BUILD 顶层）" >&2; exit 1; }
     dl+=("$wslay")
-    for l in "${dl[@]}"; do [ -f "$l" ] || { echo "✗ 缺静态库 $l"; exit 1; }; done
+    for l in "${dl[@]}"; do [ -f "$l" ] || { echo "✗ 缺静态库 $l" >&2; exit 1; }; done
 
     echo "── 链接 $SONAME ($abi)"
     mkdir -p "$OUT/$abi"
     run_log "$OUT/logs/link-$abi-$be.log" "$cxx" -shared -O2 -fPIC -std=c++17 \
         -I"$ARIA2_SRC/src/includes" \
-        $xcflags \
+        "${xcflags_arr[@]+"${xcflags_arr[@]}"}" \
         -fvisibility=hidden \
-        "$GLUE_DIR/aria2_jni.cpp" "${compat[@]}" \
+        "$GLUE_DIR/aria2_jni.cpp" "${compat[@]+"${compat[@]}"}" \
         "$LIBARIA2" \
         -Wl,--start-group "${dl[@]}" -Wl,--end-group \
         -Wl,--version-script="$GLUE_DIR/libaria2-anabranch.map" -Wl,-Bsymbolic \
@@ -303,7 +374,7 @@ build_group() { # build_group <abi> <host> <cc> <cxx> <xcflags> <backend: openss
         -Wl,-z,max-page-size=16384 -Wl,--build-id=sha1 \
         -static-libstdc++ \
         -Wl,-soname,"$SONAME" \
-        -llog -ldl -lm "${extra_libs[@]}" \
+        -llog -ldl -lm "${extra_libs[@]+"${extra_libs[@]}"}" \
         -o "$OUT/$abi/$SONAME"
     # --strip-unneeded 只删局部符号，动态符号/标记/NEEDED 全保留；
     # verify_so 在 strip 后跑，验的正是最终产物。
@@ -323,17 +394,17 @@ verify_so() { # verify_so <so路径> <abi>
     needed="$("$RE" -d "$so" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p' | sort)"
     local bad_needed
     bad_needed="$(echo "$needed" | grep -vx -e liblog.so -e libdl.so -e libm.so -e libc.so || true)"
-    [ -z "$bad_needed" ] || { echo "✗ $base NEEDED 越界: $bad_needed"; exit 1; }
+    [ -z "$bad_needed" ] || { echo "✗ $base NEEDED 越界: $bad_needed" >&2; exit 1; }
 
     # 2) SONAME 必须等于文件名（两组共存靠 SONAME 去重，cp 改名是事故源）
     local soname
     soname="$("$RE" -d "$so" | sed -n 's/.*SONAME.*\[\(.*\)\]/\1/p')"
-    [ "$soname" = "$base" ] || { echo "✗ $base SONAME=$soname ≠ $base"; exit 1; }
+    [ "$soname" = "$base" ] || { echo "✗ $base SONAME=$soname ≠ $base" >&2; exit 1; }
 
     # 3) 导出符号恰 9 个 JNI 入口（符号卫生硬指标）。version script 给它们打
     #    @@ANABRANCH_ARIA2_1.0 版本节点，对拍剥掉后缀只验身份——恰这 9 个。
     local exports
-    exports="$("$NM" -D --defined-only "$so" | awk '{print $NF}' | grep -v '^$' | sed 's/@@.*//' | sort)"
+    exports="$("$NM" -D --defined-only "$so" | awk 'NF{print $NF}' | sed 's/@@.*//' | sort)"
     local expect
     expect="$(printf '%s\n' \
         JNI_OnLoad \
@@ -345,18 +416,23 @@ verify_so() { # verify_so <so路径> <abi>
         Java_io_anabranch_aria2_Aria2Native_progressOf \
         Java_io_anabranch_aria2_Aria2Native_statusOf \
         Java_io_anabranch_aria2_Aria2Native_errorOf | sort)"
-    [ "$exports" = "$expect" ] || { echo "✗ $base 导出符号异常:"; diff <(echo "$expect") <(echo "$exports") || true; exit 1; }
+    [ "$exports" = "$expect" ] || { echo "✗ $base 导出符号异常:" >&2; diff <(echo "$expect") <(echo "$exports") >&2 || true; exit 1; }
 
     # 4) LOAD 段全 0x4000（16KB 页对齐）
-    if "$RE" -lW "$so" | grep 'LOAD' | grep -vq '0x4000$'; then
-        echo "✗ $base 存在非 16K 对齐的 LOAD 段:"; "$RE" -lW "$so" | grep LOAD; exit 1
+    #    不用 grep -q：set -o pipefail 下提前退出会触发 SIGPIPE（见下条）。
+    local load_segs
+    load_segs="$("$RE" -lW "$so" | grep 'LOAD')" || { echo "✗ $base 找不到 LOAD 段" >&2; exit 1; }
+    if printf '%s\n' "$load_segs" | grep -v '0x4000$' >/dev/null; then
+        echo "✗ $base 存在非 16K 对齐的 LOAD 段:" >&2
+        printf '%s\n' "$load_segs" >&2
+        exit 1
     fi
 
     # 5) 构建标记可探测（strings 级核验设备上的库出自本链）。
     #    不用 grep -q：set -o pipefail 下 grep -q 一命中就关管道，strings 收
     #    SIGPIPE，pipefail 把整条管道判失败——用 grep >/dev/null 全量消费。
     strings -a "$so" | grep 'anabranch-aria2: build-aria2.sh' >/dev/null \
-        || { echo "✗ $base 缺 kBuildMarker"; exit 1; }
+        || { echo "✗ $base 缺 kBuildMarker" >&2; exit 1; }
 
     # 6) armv7：UND 符号对 NDK **API-21 stub** 差集必须为空 + 高危符号黑名单。
     #    别信编译参数，直接拿 r25c 的 API-21 stub 导出符号当真值核对；黑名单
@@ -377,18 +453,18 @@ verify_so() { # verify_so <so路径> <abi>
         # 只有强 UND 参与校验；弱 UND（w）按定义可空指针回退（如 gnutls/nettle
         # 对 getentropy 的可选加速路径，API21 上解析为 NULL 走 /dev/urandom）。
         local undef
-        undef="$("$NM" -D -u "$so" | awk '$1=="U"||$1==""{print $NF}' | sed 's/@.*//' | grep -v '^$' | sort -u)"
+        undef="$("$NM" -D -u "$so" | awk '$1=="U"||$1==""{if(NF) print $NF}' | sed 's/@.*//' | sort -u)"
         local weak
         weak="$("$NM" -D -u "$so" | awk '$1=="w"{print $NF}' | sed 's/@.*//' | sort -u | tr '\n' ' ')"
         [ -z "$weak" ] || echo "  · 弱 UND（合法可空回退）: $weak"
         local gap
         gap="$(comm -13 <(echo "$avail") <(echo "$undef"))"
-        [ -z "$gap" ] || { echo "✗ $base 对 API-21 stub 存在 UND 缺口:"; echo "$gap"; exit 1; }
+        [ -z "$gap" ] || { echo "✗ $base 对 API-21 stub 存在 UND 缺口:" >&2; echo "$gap" >&2; exit 1; }
         local hit
         hit="$(echo "$undef" | grep -x -e fseeko -e ftello -e fseeko64 -e ftello64 \
                -e getrandom -e getentropy -e aligned_alloc -e glob -e globfree \
                -e iconv -e iconv_open -e iconv_close || true)"
-        [ -z "$hit" ] || { echo "✗ $base 强引用高 API 符号（黑名单命中）:"; echo "$hit"; exit 1; }
+        [ -z "$hit" ] || { echo "✗ $base 强引用高 API 符号（黑名单命中）:" >&2; echo "$hit" >&2; exit 1; }
     fi
 
     echo "  ✓ $base 自检全绿"

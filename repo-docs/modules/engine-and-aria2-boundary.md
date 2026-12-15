@@ -15,9 +15,17 @@ Anabranch 把核心下载库与可选原生后端完全拆成两个独立产物�
 
 默认实现 [HttpEngine](../../src/io/anabranch/HttpEngine.java) 使用 `HttpURLConnection`，默认连接超时 `15_000` ms、读取超时 `30_000` ms、`User-Agent` 为 `"anabranch/0.1"`，固定发送 `Accept-Encoding: identity` 以免中间压缩破坏字节偏移。写入侧限速由 [RateLimiter](../../src/io/anabranch/RateLimiter.java) 提供整次下载共享的令牌桶（`1` 秒桶容量、每次最多休眠 `50` ms 并轮询取消），瞬时速率由 [SpeedMeter](../../src/io/anabranch/SpeedMeter.java) 按 `12 × 250ms`（总计 `3000ms`）滑动窗口平滑上报。
 
+### HTTPS 与 SFTP 的运行条件
+
+`HttpEngine` 为每条 HTTPS 连接固定 TLS 1.3 和 `X25519MLKEM768`，沿用调用环境的证书信任与主机名验证。HEAD、分段 GET 和重定向都经过同一配置。显式的 HTTP 源仍可使用，HTTPS 源跳转到 HTTP 会失败。运行时必须允许逐连接设置命名组。已在 Zulu JDK 25 上验证，Zulu JDK 17 会给出包含所需算法的错误。旧版 Java/Android 可使用原生 OpenSSL 下载器。
+
+OpenSSL 3.5.9 和 GnuTLS 3.8.14 两个原生后端均要求同一混合组，对端须提供有效证书并沿 HTTPS 重定向。Android 原生库有自己的 CA 存储；应用可通过 `Aria2Downloader.newBuilder().trustedCaBundle(pemFile)` 指定可信 PEM 根证书包，轮换后以该文件启动新的下载会话。GnuTLS 在默认安全配置中也可认证 ML-DSA-65 证书。
+
+全量原生包的 SFTP 固定 `mlkem768x25519-sha256`。依赖精确锁定于 libssh2 上游开发提交 `2310526e5b594cf933ebffbe8e012129b87d137f`。首次连接前从服务器维护者的可信渠道取得主机公钥指纹，传给 `Aria2Downloader.newBuilder().sshHostKeySha256(fingerprint)`。可直接使用 OpenSSH 显示的 `SHA256:…` 指纹，也可使用 64 位十六进制值。缺少指纹、密钥不匹配或对端只支持经典组时下载失败。同一下载器的 SFTP 镜像必须共享所配主机密钥；使用不同主机密钥时分别创建下载器。轮换主机密钥时先核验并更新指纹。
+
 ## 核心四条硬边界
 
-[核心边界检查脚本](../../tools/check-core-boundaries.py) 与 `javac --release 8` 共同守住 `src/io/anabranch/` 全部 19 个源文件：
+[核心边界检查脚本](../../tools/check-core-boundaries.py) 与 `javac --release 8` 共同守住 `src/io/anabranch/` 所有核心源文件：
 
 1. 不导入任何 `android.*` 类库；
 2. 零第三方依赖，仅限标准库；

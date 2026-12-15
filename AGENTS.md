@@ -12,7 +12,7 @@
 
 ## 实现和兼容性红线
 
-- `src/io/anabranch/` 纯 Java、零第三方依赖，只引用 `java.*`，不引用 Android/AndroidX。Android 的服务、通知、任务调度属于另一个 artifact。
+- `src/io/anabranch/` 纯 Java、零第三方依赖，可引用 `java.*` 以及边界检查器列明的四个标准 JSSE 类型，不引用 Android/AndroidX。Android 的服务、通知、任务调度属于另一个 artifact。
 - Java 8 字节码和 Android minSdk 21 同时约束；不使用 `java.util.function`、`stream`、`Optional`、`java.nio.file`、`java.time` 等目标环境缺少的运行时 API。lambda/default 方法可脱糖，不代表运行时类库也可用；不强迫下游配置 core-library desugaring。测试代码只在桌面 JVM 上运行。
 - 保持 `Downloader → Policy/Stats + Engine` 分层；Engine 不引用调度层，Policy 只读 Stats、不做 IO。aria2 当前为独立下载器，不实现 Engine。
 - aria2 必须是独立 artifact；保留 GPLv2+ 依赖、静态链接和源码提供义务，不能把它混入 core JAR。

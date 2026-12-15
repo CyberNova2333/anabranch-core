@@ -1,0 +1,149 @@
+--- a/src/LibsslTLSSession.cc
++++ b/src/LibsslTLSSession.cc
+@@ -75,6 +75,13 @@
+   ERR_clear_error();
+   ssl_ = SSL_new(tlsContext_->getSSLCtx());
+   if (!ssl_) {
++    return TLS_ERR_ERROR;
++  }
++  if (tlsContext_->getSide() == TLS_CLIENT &&
++      (SSL_set_min_proto_version(ssl_, TLS1_3_VERSION) != 1 ||
++       SSL_set_max_proto_version(ssl_, TLS1_3_VERSION) != 1 ||
++       SSL_set1_groups_list(ssl_, "X25519MLKEM768") != 1)) {
++    A2_LOG_ERROR("Outbound TLS requires TLS 1.3 and X25519MLKEM768");
+     return TLS_ERR_ERROR;
+   }
+   rv_ = SSL_set_fd(ssl_, sockfd);
+--- a/src/LibgnutlsTLSSession.cc
++++ b/src/LibgnutlsTLSSession.cc
+@@ -39,6 +39,7 @@
+ #include <gnutls/x509.h>
+ 
+ #include "TLSContext.h"
++#include "LogFactory.h"
+ #include "util.h"
+ #include "SocketCore.h"
+ 
+@@ -154,6 +155,19 @@
+   if (rv_ != GNUTLS_E_SUCCESS) {
+     return TLS_ERR_ERROR;
+   }
++  if (tlsContext_->getSide() == TLS_CLIENT) {
++#ifdef USE_GNUTLS_SYSTEM_CRYPTO_POLICY
++    const std::string base = "@SYSTEM";
++#else
++    const std::string base = "SECURE128:+SIGN-ML-DSA-65";
++#endif
++    const auto strict = base + ":-VERS-ALL:+VERS-TLS1.3:-GROUP-ALL:+GROUP-X25519-MLKEM768";
++    rv_ = gnutls_priority_set_direct(sslSession_, strict.c_str(), &err);
++    if (rv_ != GNUTLS_E_SUCCESS) {
++      A2_LOG_ERROR("Outbound TLS requires GnuTLS with TLS 1.3 and X25519-MLKEM768");
++      return TLS_ERR_ERROR;
++    }
++  }
+   // put the x509 credentials to the current session
+   rv_ = gnutls_credentials_set(sslSession_, GNUTLS_CRD_CERTIFICATE,
+                                tlsContext_->getCertCred());
+--- a/src/Request.cc
++++ b/src/Request.cc
+@@ -143,6 +143,12 @@
+       redirectedUri = uri::joinUri(currentUri_, uri);
+     }
+   }
++  if (getProtocol() == "https") {
++    uri::UriStruct next;
++    if (!uri::parse(next, redirectedUri) || next.protocol != "https") {
++      return false;
++    }
++  }
+   return parseUri(redirectedUri);
+ }
+ 
+--- a/src/SSHSession.cc
++++ b/src/SSHSession.cc
+@@ -36,6 +36,7 @@
+ 
+ #include <cassert>
+ 
++#include "LogFactory.h"
+ #include "MessageDigest.h"
+ 
+ namespace aria2 {
+@@ -127,6 +128,13 @@
+   if (!ssh2_) {
+     return SSH_ERR_ERROR;
+   }
++  if (libssh2_session_method_pref(ssh2_, LIBSSH2_METHOD_KEX,
++                                  "mlkem768x25519-sha256") != 0) {
++    A2_LOG_ERROR("SFTP requires libssh2 with mlkem768x25519-sha256");
++    libssh2_session_free(ssh2_);
++    ssh2_ = nullptr;
++    return SSH_ERR_ERROR;
++  }
+   libssh2_session_set_blocking(ssh2_, 0);
+   fd_ = sockfd;
+   return SSH_ERR_OK;
+@@ -173,17 +181,10 @@
+ 
+ std::string SSHSession::hostkeyMessageDigest(const std::string& hashType)
+ {
+-  int h;
+-  if (hashType == "sha-1") {
+-    h = LIBSSH2_HOSTKEY_HASH_SHA1;
+-  }
+-  else if (hashType == "md5") {
+-    h = LIBSSH2_HOSTKEY_HASH_MD5;
+-  }
+-  else {
++  if (hashType != "sha-256") {
+     return "";
+   }
+-  auto fingerprint = libssh2_hostkey_hash(ssh2_, h);
++  auto fingerprint = libssh2_hostkey_hash(ssh2_, LIBSSH2_HOSTKEY_HASH_SHA256);
+   if (!fingerprint) {
+     return "";
+   }
+--- a/src/SocketCore.cc
++++ b/src/SocketCore.cc
+@@ -1043,6 +1043,9 @@
+   wantRead_ = false;
+   wantWrite_ = false;
+ 
++  if (hashType != "sha-256" || digest.size() != 32) {
++    throw DL_ABORT_EX("SFTP requires a trusted SHA-256 host key fingerprint");
++  }
+   if (!sshSession_) {
+     sshSession_ = make_unique<SSHSession>();
+     if (sshSession_->init(sockfd_) == SSH_ERR_ERROR) {
+--- a/src/OptionHandlerFactory.cc
++++ b/src/OptionHandlerFactory.cc
+@@ -1277,7 +1277,7 @@
+   }
+   {
+     OptionHandler* op(new ChecksumOptionHandler(
+-        PREF_SSH_HOST_KEY_MD, TEXT_SSH_HOST_KEY_MD, {"sha-1", "md5"}));
++        PREF_SSH_HOST_KEY_MD, TEXT_SSH_HOST_KEY_MD, {"sha-256"}));
+     op->addTag(TAG_FTP);
+     op->setInitialOption(true);
+     op->setChangeGlobalOption(true);
+--- a/src/usage_text.h
++++ b/src/usage_text.h
+@@ -1077,16 +1077,8 @@
+     "                              If true is given, deny legacy BitTorrent\n" \
+     "                              handshake and only use Obfuscation handshake and\n" \
+     "                              always encrypt message payload.")
+-#define TEXT_SSH_HOST_KEY_MD                                            \
+-  _(" --ssh-host-key-md=TYPE=DIGEST\n"                                  \
+-    "                              Set checksum for SSH host public key. TYPE is\n" \
+-    "                              hash type. The supported hash type is sha-1 or\n" \
+-    "                              md5. DIGEST is hex digest. For example:\n" \
+-    "                              sha-1=b030503d4de4539dc7885e6f0f5e256704edf4c3\n" \
+-    "                              This option can be used to validate server's\n" \
+-    "                              public key when SFTP is used. If this option is\n" \
+-    "                              not set, which is default, no validation takes\n" \
+-    "                              place.")
++#define TEXT_SSH_HOST_KEY_MD \
++  _(" --ssh-host-key-md=sha-256=HEX  Required SFTP host key SHA-256 fingerprint.")
+ #define TEXT_SOCKET_RECV_BUFFER_SIZE                                    \
+   _(" --socket-recv-buffer-size=SIZE\n"                                 \
+     "                              Set the maximum socket receive buffer in bytes.\n" \

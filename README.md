@@ -16,6 +16,8 @@
 
 面向 **Java 8 与 Android (`minSdk 21`)** 的零第三方依赖多源分块下载库：将单个文件拆分为固定字节区间派发至多条同构镜像，提供吞吐测速选源、分块失败切源、跨源断点续传与 SHA-256 逐块/整份校验，另有独立封装的可选 `aria2` JNI 原生后端（`anabranch-aria2`）。
 
+内置引擎访问 HTTPS 时要求 TLS 1.3 与 `X25519MLKEM768`。可以直接使用支持命名组的 JDK 25 提供程序。Android 可使用原生 OpenSSL 或 GnuTLS 后端。全量版的 SFTP 要求混合交换组和已核实的 SHA-256 主机公钥指纹。能力不足时下载会返回错误；重定向至明文 HTTP 会被拒绝。[运行环境与故障处理](repo-docs/modules/engine-and-aria2-boundary.md)
+
 ## 公开策略回放
 
 [在线回放](https://anabranch-core.cbnv.me/) 使用构建时实际 Java 策略产生的 32 条原创固定记录，可切换冷启动、样例速度与失败处置场景，单步或播放比较两种策略。浏览器不执行下载、TLS 测试或吞吐测速；样例范围、构建命令、许可、完整产物校验和旧文档兼容见 [回放发布说明](docs/PUBLIC-DEMO.md)。
@@ -25,13 +27,13 @@
 - **多源并发分块调度**：通过 `SourceSet` 绑定 `Policy.fastestFirst()`（基于 EMA 实时吞吐与在途并发数评分）或 `Policy.weighted()`（原子加权轮询），将单文件并行分片到多条镜像。
 - **失败切源与预算熔断**：单块上限 6 次尝试与 2000ms 指数退避，`chunkRetryBudgetMs`（默认 `60_000` ms）仅计入失败重试开销而不惩罚健康慢传；单源连续失败满 3 次即在本轮下载禁用。
 - **跨源续传与可信校验**：伴生 `<target>.part` 与 `anabranch-meta/2` 控制文件记录 `P/D/V` 块状态；同源对比 `ETag`，跨源续传依赖调用方通过 `Integrity` 提供的逐块与整份 SHA-256。
-- **纯 Java 8 边界与产物隔离**：`src/io/anabranch/` 全部 19 个核心文件零 `android.*`、零三方依赖且通过 `javac --release 8` 校验；`aria2` 原生后端独立成 AAR，互不牵连。
+- **纯 Java 8 边界与产物隔离**：`src/io/anabranch/` 核心文件零 `android.*`、零三方依赖且通过 `javac --release 8` 校验；`aria2` 原生后端独立成 AAR，互不牵连。
 
 ## 能做到什么程度与明确不能做什么
 
 | 维度 | 能做到什么程度（已实现能力） | 明确不能做什么（非目标与硬限制） |
 | --- | --- | --- |
-| 核心调度与续传 | 纯 Java 8（19 源文件，`minSdk 21` 免 desugaring）多镜像分块、`Policy.fastestFirst()`、`.part` + `.meta` 续传与 SHA-256 核验 | **不内置**镜像清单/持久化配置/解压与安装/UI 与前台服务；`Source.maxChunks` 目前仅为元数据字段 |
+| 核心调度与续传 | 纯 Java 8（`minSdk 21` 免 desugaring）多镜像分块、`Policy.fastestFirst()`、`.part` + `.meta` 续传与 SHA-256 核验 | **不内置**镜像清单/持久化配置/解压与安装/UI 与前台服务；`Source.maxChunks` 目前仅为元数据字段 |
 | 扩展与 `aria2` 隔离 | 支持自定义 `Engine`（如 OkHttp）、`Policy` 与 `Source.Resolver`；`anabranch-aria2` AAR 隔离 `GPL-3.0-or-later` | `Aria2Downloader` 全局 `BUSY` 串行且忽略 Core `Policy`；Maven Central 坐标须手动触发发布，集成前需核实在线状态 |
 
 ```mermaid

@@ -32,16 +32,18 @@ Java 源码、构建脚本与 workflow。不只靠上游服务器——上游 UR
 | aria2 | 1.37.0 | GPL-2.0-or-later（随包保留原 OpenSSL 例外声明） | github.com/aria2/aria2 |
 | wslay（aria2 内置依赖） | 随 aria2 1.37.0 | MIT | 随 aria2 tarball |
 | OpenSSL | 3.5.9 | Apache-2.0 | openssl.org / github.com/openssl/openssl |
-| GnuTLS | 3.8.3 | LGPL-2.1-or-later | gnutls.org |
-| nettle | 3.9.1 | LGPL-3.0-or-later 或 GPL-2.0-or-later（双许可） | ftp.gnu.org/gnu/nettle |
+| GnuTLS | 3.8.14 | LGPL-2.1-or-later | gnutls.org |
+| nettle | 3.10.2 | LGPL-3.0-or-later 或 GPL-2.0-or-later（双许可） | ftp.gnu.org/gnu/nettle |
+| libtasn1 | 4.21.0 | LGPL-2.1-or-later（库） | ftp.gnu.org/gnu/libtasn1 |
+| leancrypto | 1.9.1 | BSD 或 GPLv2，上游收录的第三方组件条款随 LICENSE 附带 | github.com/smuellerDD/leancrypto |
 | GMP | 6.3.0 | LGPL-3.0-or-later 或 GPL-2.0-or-later（双许可） | gmplib.org |
 | libxml2 | 2.9.14 | MIT | gitlab.gnome.org/GNOME/libxml2 |
 | SQLite | 3.44.2 | Public Domain | sqlite.org |
-| libssh2 | 1.11.0 | BSD-3-Clause | libssh2.org |
+| libssh2 | 1.11.2_DEV（开发快照 `2310526e5b594cf933ebffbe8e012129b87d137f`） | BSD-3-Clause；部分源码另标 BSD-2-Clause、MIT 或 SAX-PD-2.0 | [上游提交](https://github.com/libssh2/libssh2/commit/2310526e5b594cf933ebffbe8e012129b87d137f) |
 | zlib | 1.3.1 | Zlib | zlib.net |
 
 按后端分：`libaria2-openssl.so` 含 aria2/wslay/OpenSSL/libxml2/SQLite/
-libssh2/zlib；`libaria2-gnutls.so` 含 aria2/wslay/GnuTLS/nettle/GMP/libxml2/
+libssh2/zlib；`libaria2-gnutls.so` 含 aria2/wslay/GnuTLS/leancrypto/libtasn1/nettle/GMP/libxml2/
 SQLite/libssh2/zlib，外加 OpenSSL（仅供 libssh2 的加密原语——libssh2 没有
 gnutls 后端）。裁剪构建（`ARIA2_SLIM=1`，见 build-aria2.sh）不含 libxml2/
 SQLite/libssh2，gnutls 后端相应不含 OpenSSL。
@@ -52,6 +54,6 @@ SQLite/libssh2，gnutls 后端相应不含 OpenSSL。
 
 1. 本文件与 `META-INF/licenses/` 随产物一起走（AAR 内已打包）；
 2. 对应源码包与 AAR 挂在同一个 GitHub Release 下（发版口勾 `include_aria2`
-   时自动完成）；分发页面注明二进制按 GPL-3.0-or-later 分发并指向该 Release；
+   时自动完成）；分发页面注明组合二进制依 AGPLv3 §13 与 GPLv3 兼容组合分发（原 aria2 遵循 `GPL-3.0-or-later`，本项目胶水与 Java 侧遵循 `AGPL-3.0-only`）并指向该 Release；
 3. 若改了任何组件版本，同步更新上表与 workflow 里的 sha256 pin——
    「提供对应源码」指的是**分发出去那份二进制**的源码，版本对不上等于没提供。

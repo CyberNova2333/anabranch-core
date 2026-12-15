@@ -252,6 +252,12 @@ Java_io_anabranch_aria2_Aria2Native_errorOf(JNIEnv* env, jclass, jlong session,
     // 公开 API 只给错误码不给文案；码表见 aria2 的 exit status 文档。
     if (st != aria2::DOWNLOAD_ERROR) return nullptr;
     std::string msg = "aria2 error_code=" + std::to_string(ec);
+    // aria2 exposes no detailed cause for generic code 1. Offer connection checks
+    // without inferring an algorithm mismatch from an unrelated network error.
+    if (ec == 1) {
+      msg += "; for HTTPS check TLS 1.3, X25519MLKEM768, certificate trust and HTTPS redirects;"
+             " for SFTP check mlkem768x25519-sha256";
+    }
     return env->NewStringUTF(msg.c_str());
   } catch (...) {
     LOGE("errorOf threw");

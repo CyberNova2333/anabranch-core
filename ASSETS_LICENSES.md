@@ -6,7 +6,7 @@
 **开发、维护或联合推出主体：** `CyberNova`  
 **上游仓库地址：** `https://github.com/CyberNova2333/anabranch-core`  
 **所对应的仓库版本及发行物：** `main` 分支（基于提交 `765db54` 及本次 v1.6.7-r4 合规更新工作树）  
-**记录覆盖范围及尚未核实部分：** 已核实本仓库全部受 Git 跟踪的纯 Java 8 核心库（`src/io/anabranch/`，零第三方依赖）、可选 `aria2/` Java 胶水与原生构建脚本、`tools/` 守卫脚本（CyberNova 唯一著作权并统一按 `AGPL-3.0-only` 授权）、`docs-site/` 自托管字体与脚本，以及 `.github/workflows/build-aria2.yml` 钉死的全部 9 个原生静态依赖源码包许可。本次审计已将 `build-aria2.yml` 中的 OpenSSL 从不兼容的 1.1.1w（OpenSSL/SSLeay 旧许可）升级为 **OpenSSL 3.5.9（Apache-2.0）**，彻底消除与 GPLv3/LGPLv3/AGPLv3 的链接冲突。未核实范围：宿主 JDK/Android SDK 与仅由手动 workflow 构建产生的未入库 AAR 二进制（发布时须随同对应源码归档一并核验）。  
+**记录覆盖范围及尚未核实部分：** 已核实本仓库全部受 Git 跟踪的纯 Java 8 核心库（`src/io/anabranch/`，零第三方依赖）、可选 `aria2/` Java 胶水与原生构建脚本、`tools/` 守卫脚本（CyberNova 唯一著作权并统一按 `AGPL-3.0-only` 授权）、`docs-site/` 自托管字体与脚本，以及 `.github/workflows/build-aria2.yml` 钉死的全部 11 个原生静态依赖与构建组件源码包许可。本次审计已将 `build-aria2.yml` 中的 OpenSSL 从不兼容的 1.1.1w（OpenSSL/SSLeay 旧许可）升级为 **OpenSSL 3.5.9（Apache-2.0）**，彻底消除与 GPLv3/LGPLv3/AGPLv3 的链接冲突。未核实范围：宿主 JDK/Android SDK 与仅由手动 workflow 构建产生的未入库 AAR 二进制（发布时须随同对应源码归档一并核验）。  
 **清单最后更新日期：** `2026-12-04`
 
 **配套附加条款：** [中文完整文本](./LICENSE-ADDITIONAL_TERMS-zh-CN.md)；[英文参考译文](./LICENSE-ADDITIONAL_TERMS-en.md)；[工程实施指南](./IMPLEMENTATION-GUIDE.zh-en.md)
@@ -77,7 +77,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `C-01`；aria2 1.37.0（含内置 wslay） | 可选原生后端构建期静态链接上游源码（不入库，SHA-256 硬校验拉取） | `aria2/native/build-aria2.sh`、`.github/workflows/build-aria2.yml` → 可选 `anabranch-aria2` AAR（不影响纯 Java `anabranch-core`） | https://github.com/aria2/aria2（release-1.37.0，SHA-256 钉死于 `build-aria2.yml`） | Tatsuhiro Tsujikawa & aria2 Contributors（内置 wslay 为 MIT） | 已核实构建配方与 `aria2/THIRD-PARTY-NOTICES.md`；未直接入库上游源码，发版时通过对应源码包一并提供 |
 | `C-02`；OpenSSL 3.5.9 LTS | 可选原生后端构建期静态链接 TLS/加密库（不入库，SHA-256 硬校验拉取） | `.github/workflows/build-aria2.yml`、`aria2/native/build-aria2.sh` → `libaria2-{openssl,gnutls}.so` | https://github.com/openssl/openssl（`openssl-3.5.9.tar.gz`，SHA-256 `603f5602e2ee...`） | The OpenSSL Project Authors（`LICENSE.txt`） | 已自旧版 1.1.1w 升级至 3.5.9 LTS（Apache-2.0），彻底消除 GPLv3/LGPLv3/AGPLv3 链接许可冲突 |
-| `C-03`；GnuTLS 3.8.3 / nettle 3.9.1 / GMP 6.3.0 / libxml2 2.9.14 / libssh2 1.11.0 / SQLite 3.44.2 / zlib 1.3.1 | 可选原生后端构建期静态链接依赖集（不入库，SHA-256 硬校验拉取） | `.github/workflows/build-aria2.yml` → `libaria2-{openssl,gnutls}.so`（`ARIA2_SLIM=1` 时裁剪 libxml2/SQLite/libssh2） | 各官方发布源（版本与 SHA-256 全部钉死于 `build-aria2.yml` 与 `aria2/THIRD-PARTY-NOTICES.md`） | 各上游项目版权持有人（见 AAR `META-INF/licenses/` 原文） | 已核实全部许可证与 GPLv3/AGPLv3 §13 兼容（LGPL-2.1-or-later、LGPL-3.0-or-later OR GPL-2.0-or-later、MIT、BSD-3-Clause、Public Domain、Zlib） |
+| `C-03`；GnuTLS 3.8.14 / leancrypto 1.9.1 / libtasn1 4.21.0 / nettle 3.10.2 / GMP 6.3.0 / libxml2 2.9.14 / libssh2 1.11.2_DEV（上游提交 `2310526e5b594cf933ebffbe8e012129b87d137f`） / SQLite 3.44.2 / zlib 1.3.1 | 可选原生后端构建期静态链接依赖集（不入库，SHA-256 硬校验拉取） | `.github/workflows/build-aria2.yml` → `libaria2-{openssl,gnutls}.so`（`ARIA2_SLIM=1` 时裁剪 libxml2/SQLite/libssh2） | 各上游发布源或固化的开发提交（对应 SHA-256 见 `build-aria2.yml` 与 `aria2/THIRD-PARTY-NOTICES.md`） | 各上游项目版权持有人（见 AAR `META-INF/licenses/` 原文） | 已核实全部许可证与 GPLv3/AGPLv3 §13 兼容（LGPL-2.1-or-later、LGPL-3.0-or-later OR GPL-2.0-or-later、MIT、BSD-3-Clause、Public Domain、Zlib） |
 | `C-04`；Anime.js 4.5.0 | 第三方内嵌脚本（静态复制） | `docs-site/.vitepress/theme/vendor/animejs/` | https://github.com/juliangarnier/anime（v4.5.0） | Julian Garnier（`Copyright (c) 2025 Julian Garnier`） | 已核实仓内随附 MIT 许可原文与静态脚本文件；未修改上游逻辑 |
 
 ### 3.2 原始许可、本地修改与组合边界

@@ -25,7 +25,7 @@ python3 tools/public_demo.py verify --out /tmp/anabranch-policy-site --source-sh
 python3 -m http.server --bind 127.0.0.1 --directory /tmp/anabranch-policy-site 4173
 ```
 
-输出必须是仓库外的新目录；构建器不清空已有目录。本地构建明确标为 `local-preview`。完整检查保留原 Java 8 编译、19 文件核心边界及四套真实回归，另执行 18 项公开产物契约，其中包含实际 Java 输出、第二次执行的字节一致性和篡改/缺文件/多文件/符号链接/错误源码版本的拒绝用例。
+输出必须是仓库外的新目录；构建器不清空已有目录。本地构建明确标为 `local-preview`。完整检查保留原 Java 8 编译、20 文件核心边界及四套真实回归，另执行 18 项公开产物契约，其中包含实际 Java 输出、第二次执行的字节一致性和篡改/缺文件/多文件/符号链接/错误源码版本的拒绝用例。
 
 站点通过严格文件清单发布：中英首页、本地 JS/CSS/原创 SVG、完整 JSON 轨迹、源码回执、四个实际核心 Java 源文件及生成器、原始完整许可文件、已知旧文档路径重定向和 CNAME。没有打包第三方脚本或字体。页面只请求同源轨迹文件；校验 SHA-256、256 KiB 上限和 8 秒读取预算后才启用交互。许可与源码链接在禁用 JavaScript 时仍可使用。
 
@@ -51,7 +51,7 @@ The bilingual browser UI replays these records. It supports scenario and policy 
 
 No download, TLS handshake, throughput measurement, aria2 session, backend service, or file write occurs in the demo. Failure inputs are separate policy observations, not evidence of actual retries or end-to-end recovery. The caller fixture explicitly filters a disabled source; the policy itself does not mutate Stats. Existing Java and native integration tests remain the evidence for real downloader behavior.
 
-Use the commands above with a JDK supporting `--release 8`, Python 3.10+, and Node.js 22+. Output must be a new directory outside the repository. Local artifacts say `local-preview`; publication requires a clean exact main checkout in the manual workflow. The original check retains Java 8 targets, the 19-file core boundary, and all four existing suites. Eighteen added tests cover actual Java choices, deterministic output, source identity, and rejection of tampering, missing/extra files, and symlinks. Local full checks passed on JDK 17; the earlier default-JDK-25 probe timeout remains recorded separately.
+Use the commands above with a JDK supporting `--release 8`, Python 3.10+, and Node.js 22+. Output must be a new directory outside the repository. Local artifacts say `local-preview`; publication requires a clean exact main checkout in the manual workflow. The original check retains Java 8 targets, the 20-file core boundary, and all four existing suites. Eighteen added tests cover actual Java choices, deterministic output, source identity, and rejection of tampering, missing/extra files, and symlinks. Local full checks passed on JDK 17; the earlier default-JDK-25 probe timeout remains recorded separately.
 
 The payload includes complete AGPL and additional-terms texts, attribution records, actual Java source, and unminified first-party JS/CSS/SVG. No third-party scripts, fonts, or native binaries are included. The browser fetches only same-origin trace data and verifies its SHA-256, size limit, and read deadline before enabling replay. Source/license links remain available without JavaScript.
 

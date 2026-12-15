@@ -16,8 +16,10 @@ usage="用法: package-aar.sh <so目录> <输出.aar> <licenses目录>"
 SODIR="${1:?$usage}"
 OUT="${2:?$usage}"
 LICDIR="${3:?$usage}"
-[ -f "$LICDIR/INDEX.txt" ] || { echo "✗ $LICDIR 不是 collect-licenses.sh 的输出（缺 INDEX.txt）"; exit 1; }
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+for lic in INDEX.txt AGPL-3.0.txt GPL-3.0.txt LICENSE-ADDITIONAL_TERMS-zh-CN.md LICENSE-ADDITIONAL_TERMS-en.md; do
+    [ -f "$LICDIR/$lic" ] || { echo "✗ $LICDIR 不是 collect-licenses.sh 的输出（缺 $lic）" >&2; exit 1; }
+done
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 case "$OUT" in /*) ;; *) OUT="$(pwd)/$OUT" ;; esac
 
 work=$(mktemp -d)
@@ -35,7 +37,7 @@ for abi in arm64-v8a armeabi-v7a; do
     mkdir -p "$work/aar/jni/$abi"
     for be in openssl gnutls; do
         so="$SODIR/$abi/libaria2-$be.so"
-        [ -f "$so" ] || { echo "✗ 缺 $so"; exit 1; }
+        [ -f "$so" ] || { echo "✗ 缺 $so" >&2; exit 1; }
         cp "$so" "$work/aar/jni/$abi/"
     done
 done
@@ -51,6 +53,7 @@ cp "$ROOT/aria2/THIRD-PARTY-NOTICES.md" "$work/aar/"
 mkdir -p "$work/aar/META-INF/licenses"
 cp -r "$LICDIR"/. "$work/aar/META-INF/licenses/"
 
+mkdir -p "$(dirname "$OUT")"
 rm -f "$OUT"
 ( cd "$work/aar" && zip -qr "$OUT" . )
 echo "✓ $OUT ($(stat -c%s "$OUT") bytes)"
