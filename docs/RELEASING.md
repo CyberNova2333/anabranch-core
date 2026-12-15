@@ -17,18 +17,26 @@ group 与 Java 包名（`io.anabranch`）没有绑定关系——
 `io.anabranch` 做 group：那要证明对 anabranch.io 域名的控制权，而这个库不打算
 背一个域名。
 
-### 2. GPG 签名 key（走 CI 发版口的话跳过本节，见 §四）
+### 2. 发布签名密钥
 
-Central 要求所有产物带 `.asc` 签名。构建脚本用的是 `useGpgCmd()`——直接调本机
-`gpg`，不用把私钥交给 Gradle：
+**新建与轮换已暂停。** 已有发布身份的维护者可在本机 Gradle 的
+`~/.gradle/gradle.properties` 中用 `signing.gnupg.keyName=<完整登记指纹>`
+选定既有密钥。`centralBundle` 通过 `useGpgCmd()` 调用本机 GPG，为各产物生成
+OpenPGP 分离签名。保留旧公钥、指纹与原版签名，以便验证已发布版本。尚未配置发布
+身份时，使用 §四的未签名构建选项在本地验收产物。
 
-```bash
-gpg --gen-key                                  # 已有 key 可跳过
-gpg --keyserver keyserver.ubuntu.com --send-keys <KEYID>   # Central 会去这里验证
-```
+恢复新建与轮换前，维护者需用**独立测试身份**确认三件事：
 
-多把 key 时在 `~/.gradle/gradle.properties` 里指定：
-`signing.gnupg.keyName=<KEYID>`。
+1. 选定支持 RFC 9980 的 OpenPGP 签名工具并固定版本。日常签名候选为标准中
+   ML-DSA 与 EdDSA 的复合算法，须同时验证两个分量。SLH-DSA 可用于独立托底签名。
+2. 使用项目的 `centralBundle` 流程签一组测试制品，在全新公钥环中逐个验证
+   `.asc`；篡改后的制品须被拒绝。验证用指纹须与测试公钥一致。
+3. 确认 Central 支持的密钥服务器能按完整指纹回读此公钥，用获授权的测试命名空间
+   提交人工发布模式的测试包，仅观察 Portal 达到 `VALIDATED` 后撤销。完成这些核验
+   并记录工具版本、算法和证据后，再恢复密钥配置。正式轮换时由持钥人登记新指纹。
+
+Central 要求 OpenPGP 签名和可获取的公钥，公开说明未确认上述算法在其校验器上的支持情况。
+[RFC 9980 §2.1](https://www.rfc-editor.org/rfc/rfc9980.html#section-2.1) · [Central 签名要求](https://central.sonatype.org/publish/requirements/gpg/)
 
 ### 3. 本机 Gradle
 
@@ -99,37 +107,25 @@ AAR 内，分发页面还需注明许可与源码获取方式）。**真机验�
 | `include_aria2` | 勾 = 本次 run 先交叉编译 libaria2 并组装 AAR（约 12 分钟），再一并发布为 anabranch-aria2（§一·五 的 CI 版）。不用翻 run id |
 | `aria2_slim` | 与上配套：勾 = 裁剪构建（去 libxml2/SQLite/libssh2）；不勾 = 全量已验证配方 |
 
-**一次性准备**——仓库需要四个 secret，前两个由 CI 生成，后两个手动填：
+**签名发布使用已有的四个仓库 secret**。只有构建产物时可不勾选 `release`。
 
-| secret | 来源 |
+| secret | 用途 |
 |---|---|
-| `MAVEN_GPG_PRIVATE_KEY` | 跑一次 `setup-signing-key.yml`（下文）自动写入 |
-| `MAVEN_GPG_PASSPHRASE` | 同上 |
-| `CENTRAL_USERNAME` | Portal 右上角头像 → View Account → Generate User Token 给出的 username |
-| `CENTRAL_PASSWORD` | 同一处给出的 password（是令牌，不是登录密码） |
+| `MAVEN_GPG_PRIVATE_KEY` | 导入已登记的 OpenPGP 发布身份 |
+| `MAVEN_GPG_PASSPHRASE` | 解锁对应的既有密钥 |
+| `CENTRAL_USERNAME` | Portal 用户令牌中的 username |
+| `CENTRAL_PASSWORD` | 同一用户令牌中的 password |
 
-**GPG key 由 CI 生成**（`.github/workflows/setup-signing-key.yml`，手动触发一次）：
-本机不需要装 gpg、不需要有任何 key——runner 上生成 RSA 4096 + 随机口令、公钥传
-keyserver.ubuntu.com、私钥与口令直接写进仓库 secret、指纹写进 variable
-`MAVEN_GPG_FINGERPRINT`，私钥全程不经过任何人的电脑。它唯一的前提是一个能写
-secret 的令牌（Actions 自带的 `GITHUB_TOKEN` 没这个权限）：
+`.github/workflows/setup-signing-key.yml` 在手动触发时以失败状态提示恢复条件，
+不要求填写身份、轮换参数或写入 secret 的 PAT。发布工作流继续使用上表中的既有配置。
+尚无可用签名身份或需要换钥时，按 §〇.2 完成验证后再启用新配置。
 
-1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate：
-   Repository access 只选本仓库；Permissions 只给 **Secrets: Read and write** 与
-   **Variables: Read and write**；有效期选最短的。
-2. 存成本仓库 secret `SECRETS_WRITER_PAT`。
-3. Actions → 「生成 Maven 签名 key」→ Run workflow（默认 UID 即可）。
-4. 跑完看 job summary 里的指纹；然后**删掉 `SECRETS_WRITER_PAT`**，它的使命结束了。
-
-换 key 时再跑一次并勾 `overwrite`：新公钥传 keyserver，旧 key 留在那里无害
-（已发布版本的签名仍可验证）。私钥不设过期，理由写在 workflow 头注。
-
-workflow 的前置核对会拒绝：缺 secret、版本号带 `-SNAPSHOT`、`v<版本>` tag 已存在
+发布 workflow 的前置核对会拒绝：缺 secret、版本号带 `-SNAPSHOT`、`v<版本>` tag 已存在
 （同一版本发过了，改版本号再来）。发版成功后会建 GitHub Release `v<版本>`：
 挂签名过的 bundle zip 备查；勾了 `include_aria2` 时还挂 AAR 与它的**对应源码包**
 ——这是 GPL 义务的落点（THIRD-PARTY-NOTICES.md §一），别手动删这些资产。
 
-安全边界：私钥只在 runner 内存里活一次 job，GitHub 对 secret 做日志遮蔽；
+发版 job 会把私钥导入临时 runner 的 GPG 密钥环，GitHub 对 secret 做日志遮蔽。
 Portal 令牌可随时在 Portal 撤销重发。真要收回发版口，删掉那四个 secret 即可
 ——workflow 会在第一步就停下。
 
