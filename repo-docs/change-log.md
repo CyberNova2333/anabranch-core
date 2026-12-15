@@ -20,6 +20,17 @@ Synced through 62b5339298efc9eca6a163268715a58fd6c7e2d0（及本次入口登记�
 
 Synced through c78511e58b27d7fb697a4188854a23ca0bceb28f（及本次回放工作树）
 
+## 2026-12-03：补审 HTML 架构图与项目元数据
+
+- 触发：补齐前轮正文审查未覆盖的生成 HTML，采用 `foreground patch`；本节只涉及图示、生成源和项目元数据。
+- 内容校准：将 Git 镜像与 SSH 签名图替换为 Java/Android 分块下载流程，明确 Engine、SourceSet/Policy、续传与条件摘要校验，并将 aria2 JNI 画为独立 API。
+- 可维护来源：新增 `docs-site/diagrams/architecture.json` 保存项目节点、连线、详情及源码定位；使用 `python3 docs-site/scripts/render-architecture.py` 更新图示，`--check` 检查同步。保留原 HTML 中所有第三方脚本与样式的原始字节。
+- 元数据：核对定位、能力与标签，将正式文档及架构图链接指向 `docs.cbnv.me`；保留项目体验入口，不设置重定向。远端仓库简介与标签由统一维护步骤另行处理，本节不宣称已同步。
+- 已执行验证：生成器 --check、SVG 解析、节点和连线端点校验通过；独立临时页面在已有浏览器中逐一验证全部节点详情和路径探查，无页面脚本错误。 图示验证不代替业务全量测试、真实上游联调或设备验收。
+- 交付边界：保留原有未提交工作；未提交、推送、部署或改动 DNS。
+
+Synced through c78511e58b27d7fb697a4188854a23ca0bceb28f（基于该提交及本次读取的当前工作树；图示与元数据修正尚未提交）。
+
 ## 2026-12-02：落实重试决策契约并限定统计与取消承诺
 
 - 触发：文档与实现存在差异；采用 `foreground patch`。保留 `Policy.Decision` 的公开语义，在调度器落实决策，而不是删除已公开的 `RETRY_SAME` / `SWITCH_SOURCE` 区别。

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="generator" content="archify 3.2.0">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>Anabranch 多端镜像同步引擎架构 Diagram</title>
+  <title>Anabranch Core · 多源分块下载 Diagram</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -5324,9 +5324,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="BLUEPRINT / REV 01"
            data-preset-badge-editorial="EDITORIAL / FIELD NOTE">
         <div class="pulse-dot"></div>
-        <h1>Anabranch 多端镜像同步引擎架构</h1>
+        <h1>Anabranch Core · 多源分块下载</h1>
       </div>
-      <p class="subtitle">基线映射、增量重签与多平台冷备投递</p>
+      <p class="subtitle">Java 核心负责分块、重试与续传；可选 aria2 使用独立下载 API</p>
     </div>
 
 
@@ -5334,28 +5334,86 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
-      <svg viewBox="0 0 710 448" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">Anabranch 多端镜像同步引擎架构</title>
-        <desc id="archify-diagram-description">基线映射、增量重签与多平台冷备投递</desc>
-        <!-- Definitions -->
-        <defs>
-          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
-          </marker>
-          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
-          </marker>
-          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
-          </marker>
-          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
-          </marker>
-          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
-          </pattern>
-        </defs>
-        <style>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="17">
+<title id="archify-diagram-title">Anabranch Core · 多源分块下载</title>
+<desc id="archify-diagram-description">Java 核心负责分块、重试与续传；可选 aria2 使用独立下载 API</desc>
+<defs><marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M 0 0 L 10 4 L 0 8 z" class="m-default"/></marker><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#grid)"/>
+<!-- Project-authored relationships: generated from docs-site/diagrams/architecture.json. -->
+<path data-edge-from="caller" data-edge-to="downloader" data-edge-label="核心下载 API" data-edge-key="0" data-edge-id="e1" data-composition-points="310,130;435,130" data-composition-independent="true" d="M 310 130 L 435 130" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="caller" data-edge-to="downloader" data-edge-label="核心下载 API" data-edge-key="0"><rect x="326" y="108" width="92" height="23" rx="5" class="c-mask"/><text x="372" y="124" text-anchor="middle" class="t-muted" font-size="12">核心下载 API</text></g>
+<path data-edge-from="downloader" data-edge-to="policy" data-edge-label="选择与失败" data-edge-key="1" data-edge-id="e2" data-composition-points="685,130;810,130" data-composition-independent="true" d="M 685 130 L 810 130" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="downloader" data-edge-to="policy" data-edge-label="选择与失败" data-edge-key="1"><rect x="709" y="108" width="76" height="23" rx="5" class="c-mask"/><text x="747" y="124" text-anchor="middle" class="t-muted" font-size="12">选择与失败</text></g>
+<path data-edge-from="policy" data-edge-to="downloader" data-edge-label="源与决策" data-edge-key="2" data-edge-id="e3" data-composition-points="935,80;935,40;560,40;560,80" data-composition-independent="true" d="M 935 80 L 935 40 L 560 40 L 560 80" class="a-dashed" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="policy" data-edge-to="downloader" data-edge-label="源与决策" data-edge-key="2"><rect x="715" y="19" width="64" height="23" rx="5" class="c-mask"/><text x="747" y="35" text-anchor="middle" class="t-muted" font-size="12">源与决策</text></g>
+<path data-edge-from="downloader" data-edge-to="http" data-edge-label="区间读取" data-edge-key="3" data-edge-id="e4" data-composition-points="560,180;560,300" data-composition-independent="true" d="M 560 180 L 560 300" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="downloader" data-edge-to="http" data-edge-label="区间读取" data-edge-key="3"><rect x="528" y="228" width="64" height="23" rx="5" class="c-mask"/><text x="560" y="244" text-anchor="middle" class="t-muted" font-size="12">区间读取</text></g>
+<path data-edge-from="http" data-edge-to="mirrors" data-edge-label="HTTP / Range" data-edge-key="4" data-edge-id="e5" data-composition-points="560,400;560,520" data-composition-independent="true" d="M 560 400 L 560 520" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="http" data-edge-to="mirrors" data-edge-label="HTTP / Range" data-edge-key="4"><rect x="510" y="448" width="100" height="23" rx="5" class="c-mask"/><text x="560" y="464" text-anchor="middle" class="t-muted" font-size="12">HTTP / Range</text></g>
+<path data-edge-from="downloader" data-edge-to="state" data-edge-label="写块与校验" data-edge-key="5" data-edge-id="e6" data-composition-points="685,155;747,155;747,350;810,350" data-composition-independent="true" d="M 685 155 L 747 155 L 747 350 L 810 350" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="downloader" data-edge-to="state" data-edge-label="写块与校验" data-edge-key="5"><rect x="709" y="228" width="76" height="23" rx="5" class="c-mask"/><text x="747" y="244" text-anchor="middle" class="t-muted" font-size="12">写块与校验</text></g>
+<path data-edge-from="state" data-edge-to="output" data-edge-label="调度器提交" data-edge-key="6" data-edge-id="e7" data-composition-points="935,400;935,520" data-composition-independent="true" d="M 935 400 L 935 520" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="state" data-edge-to="output" data-edge-label="调度器提交" data-edge-key="6"><rect x="897" y="448" width="76" height="23" rx="5" class="c-mask"/><text x="935" y="464" text-anchor="middle" class="t-muted" font-size="12">调度器提交</text></g>
+<path data-edge-from="caller" data-edge-to="aria2" data-edge-label="可选独立 API" data-edge-key="7" data-edge-id="e8" data-composition-points="185,180;185,300" data-composition-independent="true" d="M 185 180 L 185 300" class="a-dashed" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="caller" data-edge-to="aria2" data-edge-label="可选独立 API" data-edge-key="7"><rect x="139" y="228" width="92" height="23" rx="5" class="c-mask"/><text x="185" y="244" text-anchor="middle" class="t-muted" font-size="12">可选独立 API</text></g>
+<path data-edge-from="aria2" data-edge-to="jni" data-edge-label="原生会话" data-edge-key="8" data-edge-id="e9" data-composition-points="185,400;185,520" data-composition-independent="true" d="M 185 400 L 185 520" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="aria2" data-edge-to="jni" data-edge-label="原生会话" data-edge-key="8"><rect x="153" y="448" width="64" height="23" rx="5" class="c-mask"/><text x="185" y="464" text-anchor="middle" class="t-muted" font-size="12">原生会话</text></g>
+<path data-edge-from="jni" data-edge-to="mirrors" data-edge-label="原生下载" data-edge-key="9" data-edge-id="e10" data-composition-points="310,570;435,570" data-composition-independent="true" d="M 310 570 L 435 570" class="a-default" stroke-width="1.7" fill="none" marker-end="url(#arrowhead)"/>
+<g data-edge-from="jni" data-edge-to="mirrors" data-edge-label="原生下载" data-edge-key="9"><rect x="340" y="548" width="64" height="23" rx="5" class="c-mask"/><text x="372" y="564" text-anchor="middle" class="t-muted" font-size="12">原生下载</text></g>
+<!-- Project-authored nodes and semantic-passport metadata. -->
+<g id="node-caller" data-node-id="caller" data-node-label="Java / Android 调用方" data-node-kind="frontend" data-node-sublabel="Request / SourceSet" data-node-context="调用方提供资源键、镜像源、目标文件及可选摘要；核心为 Java 8、Android minSdk 21。" tabindex="0" role="button" aria-pressed="false" aria-label="Java / Android 调用方 · Request / SourceSet · 调用方提供资源键、镜像源、目标文件及可选摘要；核心为 Java 8、Android minSdk 21。">
+<title>Java / Android 调用方 · Request / SourceSet · 调用方提供资源键、镜像源、目标文件及可选摘要；核心为 Java 8、Android minSdk 21。</title><rect x="60" y="80" width="250" height="100" rx="10" class="c-frontend" stroke-width="1.4"/>
+<text x="185" y="111" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">Java / Android 调用方</text>
+<text x="185" y="137" text-anchor="middle" class="t-muted" font-size="12">Request / SourceSet</text>
+</g>
+<g id="node-downloader" data-node-id="downloader" data-node-label="Downloader 调度" data-node-kind="backend" data-node-sublabel="分块 / 重试 / 提交" data-node-context="核心按块调度 Engine，落实 RETRY_SAME 与 SWITCH_SOURCE，并在完成及校验后提交目标文件。" tabindex="0" role="button" aria-pressed="false" aria-label="Downloader 调度 · 分块 / 重试 / 提交 · 核心按块调度 Engine，落实 RETRY_SAME 与 SWITCH_SOURCE，并在完成及校验后提交目标文件。">
+<title>Downloader 调度 · 分块 / 重试 / 提交 · 核心按块调度 Engine，落实 RETRY_SAME 与 SWITCH_SOURCE，并在完成及校验后提交目标文件。</title><rect x="435" y="80" width="250" height="100" rx="10" class="c-backend" stroke-width="1.4"/>
+<text x="560" y="111" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">Downloader 调度</text>
+<text x="560" y="137" text-anchor="middle" class="t-muted" font-size="12">分块 / 重试 / 提交</text>
+</g>
+<g id="node-policy" data-node-id="policy" data-node-label="SourceSet 与 Policy" data-node-kind="security" data-node-sublabel="可用源 / 吞吐 / 失败决策" data-node-context="维护源状态并选择源；原地重试固定可用原源，换源排除失败源，无备源则停止该块。" tabindex="0" role="button" aria-pressed="false" aria-label="SourceSet 与 Policy · 可用源 / 吞吐 / 失败决策 · 维护源状态并选择源；原地重试固定可用原源，换源排除失败源，无备源则停止该块。">
+<title>SourceSet 与 Policy · 可用源 / 吞吐 / 失败决策 · 维护源状态并选择源；原地重试固定可用原源，换源排除失败源，无备源则停止该块。</title><rect x="810" y="80" width="250" height="100" rx="10" class="c-security" stroke-width="1.4"/>
+<text x="935" y="111" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">SourceSet 与 Policy</text>
+<text x="935" y="137" text-anchor="middle" class="t-muted" font-size="12">可用源 / 吞吐 / 失败决策</text>
+</g>
+<g id="node-aria2" data-node-id="aria2" data-node-label="可选 Aria2Downloader" data-node-kind="backend" data-node-sublabel="独立 artifact / 独立 API" data-node-context="此下载器不实现 core Engine；使用独立原生会话，不复用核心分块调度与 Policy。" tabindex="0" role="button" aria-pressed="false" aria-label="可选 Aria2Downloader · 独立 artifact / 独立 API · 此下载器不实现 core Engine；使用独立原生会话，不复用核心分块调度与 Policy。">
+<title>可选 Aria2Downloader · 独立 artifact / 独立 API · 此下载器不实现 core Engine；使用独立原生会话，不复用核心分块调度与 Policy。</title><rect x="60" y="300" width="250" height="100" rx="10" class="c-backend" stroke-width="1.4"/>
+<text x="185" y="331" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">可选 Aria2Downloader</text>
+<text x="185" y="357" text-anchor="middle" class="t-muted" font-size="12">独立 artifact / 独立 API</text>
+</g>
+<g id="node-http" data-node-id="http" data-node-label="Engine / HttpEngine" data-node-kind="backend" data-node-sublabel="probe / fetchRange" data-node-context="默认 HTTP 引擎探测长度与 Range 支持后读取区间；调用方也可实现自己的 Engine。" tabindex="0" role="button" aria-pressed="false" aria-label="Engine / HttpEngine · probe / fetchRange · 默认 HTTP 引擎探测长度与 Range 支持后读取区间；调用方也可实现自己的 Engine。">
+<title>Engine / HttpEngine · probe / fetchRange · 默认 HTTP 引擎探测长度与 Range 支持后读取区间；调用方也可实现自己的 Engine。</title><rect x="435" y="300" width="250" height="100" rx="10" class="c-backend" stroke-width="1.4"/>
+<text x="560" y="331" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">Engine / HttpEngine</text>
+<text x="560" y="357" text-anchor="middle" class="t-muted" font-size="12">probe / fetchRange</text>
+</g>
+<g id="node-state" data-node-id="state" data-node-label="续传与完整性状态" data-node-kind="database" data-node-sublabel=".part / .meta / Integrity" data-node-context="记录块状态；只有提供相应摘要时才做摘要校验，最终提交仍由 Downloader 完成。" tabindex="0" role="button" aria-pressed="false" aria-label="续传与完整性状态 · .part / .meta / Integrity · 记录块状态；只有提供相应摘要时才做摘要校验，最终提交仍由 Downloader 完成。">
+<title>续传与完整性状态 · .part / .meta / Integrity · 记录块状态；只有提供相应摘要时才做摘要校验，最终提交仍由 Downloader 完成。</title><rect x="810" y="300" width="250" height="100" rx="10" class="c-database" stroke-width="1.4"/>
+<text x="935" y="331" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">续传与完整性状态</text>
+<text x="935" y="357" text-anchor="middle" class="t-muted" font-size="12">.part / .meta / Integrity</text>
+</g>
+<g id="node-jni" data-node-id="jni" data-node-label="JNI 与 libaria2" data-node-kind="backend" data-node-sublabel="独立原生后端" data-node-context="原生后端接收镜像地址，由 libaria2 自身执行下载与选源；许可和打包边界独立于 core。" tabindex="0" role="button" aria-pressed="false" aria-label="JNI 与 libaria2 · 独立原生后端 · 原生后端接收镜像地址，由 libaria2 自身执行下载与选源；许可和打包边界独立于 core。">
+<title>JNI 与 libaria2 · 独立原生后端 · 原生后端接收镜像地址，由 libaria2 自身执行下载与选源；许可和打包边界独立于 core。</title><rect x="60" y="520" width="250" height="100" rx="10" class="c-backend" stroke-width="1.4"/>
+<text x="185" y="551" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">JNI 与 libaria2</text>
+<text x="185" y="577" text-anchor="middle" class="t-muted" font-size="12">独立原生后端</text>
+</g>
+<g id="node-mirrors" data-node-id="mirrors" data-node-label="资源镜像源" data-node-kind="external" data-node-sublabel="HTTP 资源字节" data-node-context="多源指同一下载资源的镜像，不是 Git 历史、签名密钥或跨托管平台冷备。" tabindex="0" role="button" aria-pressed="false" aria-label="资源镜像源 · HTTP 资源字节 · 多源指同一下载资源的镜像，不是 Git 历史、签名密钥或跨托管平台冷备。">
+<title>资源镜像源 · HTTP 资源字节 · 多源指同一下载资源的镜像，不是 Git 历史、签名密钥或跨托管平台冷备。</title><rect x="435" y="520" width="250" height="100" rx="10" class="c-external" stroke-width="1.4"/>
+<text x="560" y="551" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">资源镜像源</text>
+<text x="560" y="577" text-anchor="middle" class="t-muted" font-size="12">HTTP 资源字节</text>
+</g>
+<g id="node-output" data-node-id="output" data-node-label="目标文件" data-node-kind="database" data-node-sublabel="完整块 / 可选摘要通过" data-node-context="Downloader 完成检查后提交目标；失败时按续传规则保留临时数据，不把部分文件当成功结果。" tabindex="0" role="button" aria-pressed="false" aria-label="目标文件 · 完整块 / 可选摘要通过 · Downloader 完成检查后提交目标；失败时按续传规则保留临时数据，不把部分文件当成功结果。">
+<title>目标文件 · 完整块 / 可选摘要通过 · Downloader 完成检查后提交目标；失败时按续传规则保留临时数据，不把部分文件当成功结果。</title><rect x="810" y="520" width="250" height="100" rx="10" class="c-database" stroke-width="1.4"/>
+<text x="935" y="551" text-anchor="middle" class="t-primary" font-size="17" font-weight="650">目标文件</text>
+<text x="935" y="577" text-anchor="middle" class="t-muted" font-size="12">完整块 / 可选摘要通过</text>
+</g>
+<g data-legend="" data-legend-bridge="">
+<g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="应用入口" data-legend-x="60" data-legend-baseline="688" data-legend-width="130"><rect x="60" y="678" width="16" height="10" rx="2" class="c-frontend"/><text x="83" y="688" class="t-muted" font-size="12">应用入口</text></g>
+<g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="处理模块" data-legend-x="200" data-legend-baseline="688" data-legend-width="130"><rect x="200" y="678" width="16" height="10" rx="2" class="c-backend"/><text x="223" y="688" class="t-muted" font-size="12">处理模块</text></g>
+<g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="策略与校验" data-legend-x="340" data-legend-baseline="688" data-legend-width="130"><rect x="340" y="678" width="16" height="10" rx="2" class="c-security"/><text x="363" y="688" class="t-muted" font-size="12">策略与校验</text></g>
+<g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="持久化" data-legend-x="480" data-legend-baseline="688" data-legend-width="130"><rect x="480" y="678" width="16" height="10" rx="2" class="c-database"/><text x="503" y="688" class="t-muted" font-size="12">持久化</text></g>
+<g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="620" data-legend-baseline="688" data-legend-width="130"><rect x="620" y="678" width="16" height="10" rx="2" class="c-external"/><text x="643" y="688" class="t-muted" font-size="12">外部系统</text></g>
+</g>
+<style>
           svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
           :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
           :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
@@ -5376,147 +5434,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
           svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
         </style>
-
-        <!-- Background Grid -->
-        <rect width="100%" height="100%" fill="url(#grid)" />
-
-        <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="本地安全受信区" x="230" y="130" width="210" height="250" rx="12" class="c-region" stroke-width="1"/>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="远端托管矩阵" x="460" y="90" width="210" height="250" rx="12" class="c-region" stroke-width="1"/>
-
-        <!-- Connection paths (before components for correct z-order) -->
-        <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 190 190 L 260 190" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="cli" data-edge-to="core" data-edge-label="双端同步请求" data-edge-key="0" data-edge-id="c1" data-composition-points="190,190;260,190" data-composition-crossover="halo" data-composition-independent="true" d="M 190 190 L 260 190" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 335 220 L 335 300" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="core" data-edge-to="signer" data-edge-label="密钥隔离调度" data-edge-key="1" data-edge-id="c2" data-composition-points="335,220;335,300" data-composition-crossover="halo" data-composition-independent="true" d="M 335 220 L 335 300" class="a-security" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 394 160 L 394 155 Q 394 150 399 150 L 490 150" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="core" data-edge-to="primary_gh" data-edge-label="主平台推送" data-edge-key="2" data-edge-id="c3" data-composition-points="394,160;394,150;490,150" data-composition-crossover="halo" data-composition-independent="true" d="M 394 160 L 394 155 Q 394 150 399 150 L 490 150" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 394 220 L 394 268 Q 394 276 402 276 L 490 276" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="core" data-edge-to="mirror_backup" data-edge-label="镜像重签推送" data-edge-key="3" data-edge-id="c4" data-composition-points="394,220;394,276;490,276" data-composition-crossover="halo" data-composition-independent="true" d="M 394 220 L 394 268 Q 394 276 402 276 L 490 276" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-
-        <!-- Components -->
-        <g id="node-cli" data-node-id="cli" data-node-label="主干 Git 客户端" tabindex="0" role="button" aria-label="Focus 主干 Git 客户端, Developer / CI, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Developer / CI" data-node-context="Architecture component">
-          <title>主干 Git 客户端 · Developer / CI · Architecture component</title>
-          <rect x="50" y="160" width="140" height="60" rx="8" class="c-mask"/>
-          <rect x="50" y="160" width="140" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(56 166) scale(0.6875)">
-            <rect x="2" y="3" width="12" height="10" rx="2"/>
-            <path d="M2 6.5h12"/>
-            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
-            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="120" y="188" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">主干 Git 客户端</text>
-        <text data-detail="context" x="120" y="204" class="t-muted" font-size="9" text-anchor="middle">Developer / CI</text>
-        </g>
-
-        <g id="node-core" data-node-id="core" data-node-label="Anabranch Core" tabindex="0" role="button" aria-label="Focus Anabranch Core, State &amp; Mapping, 本地安全受信区" aria-pressed="false" data-node-kind="backend" data-node-sublabel="State &amp; Mapping" data-node-tag="Orchestrator" data-node-context="本地安全受信区">
-          <title>Anabranch Core · State &amp; Mapping · 本地安全受信区 · Orchestrator</title>
-          <rect x="260" y="160" width="150" height="60" rx="8" class="c-mask"/>
-          <rect x="260" y="160" width="150" height="60" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(266 166) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="335" y="188" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Anabranch Core</text>
-        <text data-detail="context" x="335" y="204" class="t-muted" font-size="9" text-anchor="middle">State &amp; Mapping</text>
-        <text data-detail="fine" x="335" y="212" class="t-backend" font-size="7" text-anchor="middle">Orchestrator</text>
-        </g>
-
-        <g id="node-signer" data-node-id="signer" data-node-label="SSH 签名隔离模块" tabindex="0" role="button" aria-label="Focus SSH 签名隔离模块, Dual Keyring, 本地安全受信区" aria-pressed="false" data-node-kind="security" data-node-sublabel="Dual Keyring" data-node-tag="Strict Isolation" data-node-context="本地安全受信区">
-          <title>SSH 签名隔离模块 · Dual Keyring · 本地安全受信区 · Strict Isolation</title>
-          <rect x="260" y="300" width="150" height="60" rx="8" class="c-mask"/>
-          <rect x="260" y="300" width="150" height="60" rx="8" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(266 306) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="335" y="328" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">SSH 签名隔离模块</text>
-        <text data-detail="context" x="335" y="344" class="t-muted" font-size="9" text-anchor="middle">Dual Keyring</text>
-        <text data-detail="fine" x="335" y="352" class="t-security" font-size="7" text-anchor="middle">Strict Isolation</text>
-        </g>
-
-        <g id="node-primary_gh" data-node-id="primary_gh" data-node-label="主平台 GitHub" tabindex="0" role="button" aria-label="Focus 主平台 GitHub, Primary Source, 远端托管矩阵" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Primary Source" data-node-tag="GitHub Noreply" data-node-context="远端托管矩阵">
-          <title>主平台 GitHub · Primary Source · 远端托管矩阵 · GitHub Noreply</title>
-          <rect x="490" y="120" width="150" height="60" rx="8" class="c-mask"/>
-          <rect x="490" y="120" width="150" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(496 126) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="565" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">主平台 GitHub</text>
-        <text data-detail="context" x="565" y="164" class="t-muted" font-size="9" text-anchor="middle">Primary Source</text>
-        <text data-detail="fine" x="565" y="172" class="t-cloud" font-size="7" text-anchor="middle">GitHub Noreply</text>
-        </g>
-
-        <g id="node-mirror_backup" data-node-id="mirror_backup" data-node-label="备用冷备镜像" tabindex="0" role="button" aria-label="Focus 备用冷备镜像, Secondary Mirror, 远端托管矩阵" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Secondary Mirror" data-node-tag="Re-signed" data-node-context="远端托管矩阵">
-          <title>备用冷备镜像 · Secondary Mirror · 远端托管矩阵 · Re-signed</title>
-          <rect x="490" y="260" width="150" height="60" rx="8" class="c-mask"/>
-          <rect x="490" y="260" width="150" height="60" rx="8" class="c-cloud" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(496 266) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="565" y="288" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">备用冷备镜像</text>
-        <text data-detail="context" x="565" y="304" class="t-muted" font-size="9" text-anchor="middle">Secondary Mirror</text>
-        <text data-detail="fine" x="565" y="312" class="t-cloud" font-size="7" text-anchor="middle">Re-signed</text>
-        </g>
-
-        <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="cli" data-edge-to="core" data-edge-label="双端同步请求" data-edge-key="0" data-edge-id="c1">
-          <rect x="191.2" y="170" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="225" y="180" class="t-edge-emphasis" font-size="8" text-anchor="middle">双端同步请求</text>
-        </g>
-        <g data-detail="context" data-edge-from="core" data-edge-to="signer" data-edge-label="密钥隔离调度" data-edge-key="1" data-edge-id="c2">
-          <rect x="261.4" y="253" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="295.2" y="263" class="t-edge-security" font-size="8" text-anchor="middle">密钥隔离调度</text>
-        </g>
-        <g data-detail="context" data-edge-from="core" data-edge-to="primary_gh" data-edge-label="主平台推送" data-edge-key="2" data-edge-id="c3">
-          <rect x="413" y="130" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="442" y="140" class="t-edge-emphasis" font-size="8" text-anchor="middle">主平台推送</text>
-        </g>
-        <g data-detail="context" data-edge-from="core" data-edge-to="mirror_backup" data-edge-label="镜像重签推送" data-edge-key="3" data-edge-id="c4">
-          <rect x="408.2" y="256" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="442" y="266" class="t-edge-dashed" font-size="8" text-anchor="middle">镜像重签推送</text>
-        </g>
-
-        <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="本地安全受信区">
-          <rect data-graph-role="structural-frame-label-mask" x="234" y="140" width="85.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="238" y="153" class="t-cloud" font-size="9" font-weight="600">本地安全受信区</text>
-        </g>
-
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="远端托管矩阵">
-          <rect data-graph-role="structural-frame-label-mask" x="464" y="100" width="74.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="468" y="113" class="t-cloud" font-size="9" font-weight="600">远端托管矩阵</text>
-        </g>
-
-        <!-- Legend -->
-        <g data-legend="" data-legend-bridge="">
-          <text x="40" y="412" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="432" data-legend-width="93">
-            <rect x="40" y="423" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="432" class="t-muted" font-size="10" font-weight="500">Frontend</text>
-          </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="432" data-legend-width="87">
-            <rect x="155" y="423" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="432" class="t-muted" font-size="10" font-weight="500">Backend</text>
-          </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Cloud" data-legend-x="264" data-legend-baseline="432" data-legend-width="74">
-            <rect x="264" y="423" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="286" y="432" class="t-muted" font-size="10" font-weight="500">Cloud</text>
-          </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="360" data-legend-baseline="432" data-legend-width="93">
-            <rect x="360" y="423" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="382" y="432" class="t-muted" font-size="10" font-weight="500">Security</text>
-          </g>
-        </g>
-      </svg>
+</svg>
       <p class="intent-trace-status no-print" id="intent-trace-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="diagram-guide no-print" id="diagram-guide" hidden role="dialog" aria-modal="false" aria-labelledby="diagram-guide-title">
         <div class="diagram-guide-head">
@@ -5692,18 +5610,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button class="rail-control" id="rail-collapse" type="button" hidden aria-controls="reader-rail" aria-expanded="true" aria-label="Collapse side panel" title="Collapse side panel"><span class="rail-control-icon collapse" aria-hidden="true"></span></button>
     </div>
     <!-- Info Cards -->
-    <div class="cards">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot emerald"></div>
-          <h3>基线管理</h3>
-        </div>
-        <ul>
-          <li>双端文件树严格 SHA-256 校验对齐</li>
-          <li>主干历史单向映射，杜绝跨平台密钥污染</li>
-        </ul>
-      </div>
-    </div>
+<div class="cards">
+<div class="card"><div class="card-header"><div class="card-dot emerald"></div><h3>重试与校验</h3></div><ul>
+<li>RETRY_SAME 固定仍可用的原源；SWITCH_SOURCE 无其他可用源时，在下一轮选源停止，不再发送请求。</li>
+<li>同源续传的 ETag 与调用方提供的内容摘要用途不同；未提供摘要不能宣称内容已校验。</li>
+</ul></div>
+<div class="card"><div class="card-header"><div class="card-dot emerald"></div><h3>运行边界</h3></div><ul>
+<li>core 无第三方依赖；aria2 是独立 JNI artifact，不是默认 Engine。</li>
+<li>约 50 ms 取消检查只覆盖限速等待与退避，阻塞 HTTP 读取另有超时；transferredBytes 不统计失败尝试流量。</li>
+</ul></div>
+</div>
     <nav class="node-outline no-print" id="node-outline" hidden aria-labelledby="node-outline-title">
       <div class="node-outline-head">
         <strong id="node-outline-title">Node index</strong>

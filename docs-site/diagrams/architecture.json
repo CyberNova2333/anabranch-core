@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "html": "anabranch-architecture.html",
+  "baselineRevision": "c78511e58b27d7fb697a4188854a23ca0bceb28f",
+  "evidenceBasis": "2026-12-03 当前源码工作树；不等同于远端发布或线上/实机验收",
+  "size": [
+    1120,
+    720
+  ],
+  "title": "Anabranch Core · 多源分块下载",
+  "description": "Java 核心负责分块、重试与续传；可选 aria2 使用独立下载 API",
+  "nodes": [
+    {
+      "id": "caller",
+      "label": "Java / Android 调用方",
+      "sublabel": [
+        "Request / SourceSet"
+      ],
+      "context": "调用方提供资源键、镜像源、目标文件及可选摘要；核心为 Java 8、Android minSdk 21。",
+      "at": [
+        60,
+        80
+      ],
+      "kind": "frontend",
+      "evidence": [
+        "src/io/anabranch/Request.java",
+        "src/io/anabranch/Downloader.java:96-105"
+      ]
+    },
+    {
+      "id": "downloader",
+      "label": "Downloader 调度",
+      "sublabel": [
+        "分块 / 重试 / 提交"
+      ],
+      "context": "核心按块调度 Engine，落实 RETRY_SAME 与 SWITCH_SOURCE，并在完成及校验后提交目标文件。",
+      "at": [
+        435,
+        80
+      ],
+      "kind": "backend",
+      "evidence": [
+        "src/io/anabranch/Downloader.java:273-346"
+      ]
+    },
+    {
+      "id": "policy",
+      "label": "SourceSet 与 Policy",
+      "sublabel": [
+        "可用源 / 吞吐 / 失败决策"
+      ],
+      "context": "维护源状态并选择源；原地重试固定可用原源，换源排除失败源，无备源则停止该块。",
+      "at": [
+        810,
+        80
+      ],
+      "kind": "security",
+      "evidence": [
+        "src/io/anabranch/Policy.java:28-35",
+        "src/io/anabranch/SourceSet.java:53-78",
+        "src/io/anabranch/Downloader.java:287-302"
+      ]
+    },
+    {
+      "id": "aria2",
+      "label": "可选 Aria2Downloader",
+      "sublabel": [
+        "独立 artifact / 独立 API"
+      ],
+      "context": "此下载器不实现 core Engine；使用独立原生会话，不复用核心分块调度与 Policy。",
+      "at": [
+        60,
+        300
+      ],
+      "kind": "backend",
+      "evidence": [
+        "aria2/src/io/anabranch/aria2/Aria2Downloader.java",
+        "src/io/anabranch/Engine.java"
+      ]
+    },
+    {
+      "id": "http",
+      "label": "Engine / HttpEngine",
+      "sublabel": [
+        "probe / fetchRange"
+      ],
+      "context": "默认 HTTP 引擎探测长度与 Range 支持后读取区间；调用方也可实现自己的 Engine。",
+      "at": [
+        435,
+        300
+      ],
+      "kind": "backend",
+      "evidence": [
+        "src/io/anabranch/Engine.java",
+        "src/io/anabranch/HttpEngine.java"
+      ]
+    },
+    {
+      "id": "state",
+      "label": "续传与完整性状态",
+      "sublabel": [
+        ".part / .meta / Integrity"
+      ],
+      "context": "记录块状态；只有提供相应摘要时才做摘要校验，最终提交仍由 Downloader 完成。",
+      "at": [
+        810,
+        300
+      ],
+      "kind": "database",
+      "evidence": [
+        "src/io/anabranch/ResumeState.java",
+        "src/io/anabranch/Integrity.java",
+        "src/io/anabranch/Downloader.java:311-327"
+      ]
+    },
+    {
+      "id": "jni",
+      "label": "JNI 与 libaria2",
+      "sublabel": [
+        "独立原生后端"
+      ],
+      "context": "原生后端接收镜像地址，由 libaria2 自身执行下载与选源；许可和打包边界独立于 core。",
+      "at": [
+        60,
+        520
+      ],
+      "kind": "backend",
+      "evidence": [
+        "aria2/src/io/anabranch/aria2/Aria2Native.java",
+        "aria2/src/io/anabranch/aria2/Aria2Downloader.java"
+      ]
+    },
+    {
+      "id": "mirrors",
+      "label": "资源镜像源",
+      "sublabel": [
+        "HTTP 资源字节"
+      ],
+      "context": "多源指同一下载资源的镜像，不是 Git 历史、签名密钥或跨托管平台冷备。",
+      "at": [
+        435,
+        520
+      ],
+      "kind": "external",
+      "evidence": [
+        "src/io/anabranch/Source.java",
+        "src/io/anabranch/HttpEngine.java"
+      ]
+    },
+    {
+      "id": "output",
+      "label": "目标文件",
+      "sublabel": [
+        "完整块 / 可选摘要通过"
+      ],
+      "context": "Downloader 完成检查后提交目标；失败时按续传规则保留临时数据，不把部分文件当成功结果。",
+      "at": [
+        810,
+        520
+      ],
+      "kind": "database",
+      "evidence": [
+        "src/io/anabranch/Downloader.java",
+        "src/io/anabranch/ResumeState.java"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "caller",
+      "to": "downloader",
+      "label": "核心下载 API",
+      "points": [
+        [
+          310,
+          130
+        ],
+        [
+          435,
+          130
+        ]
+      ],
+      "labelAt": [
+        372,
+        124
+      ],
+      "dashed": false
+    },
+    {
+      "from": "downloader",
+      "to": "policy",
+      "label": "选择与失败",
+      "points": [
+        [
+          685,
+          130
+        ],
+        [
+          810,
+          130
+        ]
+      ],
+      "labelAt": [
+        747,
+        124
+      ],
+      "dashed": false
+    },
+    {
+      "from": "policy",
+      "to": "downloader",
+      "label": "源与决策",
+      "points": [
+        [
+          935,
+          80
+        ],
+        [
+          935,
+          40
+        ],
+        [
+          560,
+          40
+        ],
+        [
+          560,
+          80
+        ]
+      ],
+      "labelAt": [
+        747,
+        35
+      ],
+      "dashed": true
+    },
+    {
+      "from": "downloader",
+      "to": "http",
+      "label": "区间读取",
+      "points": [
+        [
+          560,
+          180
+        ],
+        [
+          560,
+          300
+        ]
+      ],
+      "labelAt": [
+        560,
+        244
+      ],
+      "dashed": false
+    },
+    {
+      "from": "http",
+      "to": "mirrors",
+      "label": "HTTP / Range",
+      "points": [
+        [
+          560,
+          400
+        ],
+        [
+          560,
+          520
+        ]
+      ],
+      "labelAt": [
+        560,
+        464
+      ],
+      "dashed": false
+    },
+    {
+      "from": "downloader",
+      "to": "state",
+      "label": "写块与校验",
+      "points": [
+        [
+          685,
+          155
+        ],
+        [
+          747,
+          155
+        ],
+        [
+          747,
+          350
+        ],
+        [
+          810,
+          350
+        ]
+      ],
+      "labelAt": [
+        747,
+        244
+      ],
+      "dashed": false
+    },
+    {
+      "from": "state",
+      "to": "output",
+      "label": "调度器提交",
+      "points": [
+        [
+          935,
+          400
+        ],
+        [
+          935,
+          520
+        ]
+      ],
+      "labelAt": [
+        935,
+        464
+      ],
+      "dashed": false
+    },
+    {
+      "from": "caller",
+      "to": "aria2",
+      "label": "可选独立 API",
+      "points": [
+        [
+          185,
+          180
+        ],
+        [
+          185,
+          300
+        ]
+      ],
+      "labelAt": [
+        185,
+        244
+      ],
+      "dashed": true
+    },
+    {
+      "from": "aria2",
+      "to": "jni",
+      "label": "原生会话",
+      "points": [
+        [
+          185,
+          400
+        ],
+        [
+          185,
+          520
+        ]
+      ],
+      "labelAt": [
+        185,
+        464
+      ],
+      "dashed": false
+    },
+    {
+      "from": "jni",
+      "to": "mirrors",
+      "label": "原生下载",
+      "points": [
+        [
+          310,
+          570
+        ],
+        [
+          435,
+          570
+        ]
+      ],
+      "labelAt": [
+        372,
+        564
+      ],
+      "dashed": false
+    }
+  ],
+  "cards": [
+    {
+      "title": "重试与校验",
+      "items": [
+        "RETRY_SAME 固定仍可用的原源；SWITCH_SOURCE 无其他可用源时，在下一轮选源停止，不再发送请求。",
+        "同源续传的 ETag 与调用方提供的内容摘要用途不同；未提供摘要不能宣称内容已校验。"
+      ]
+    },
+    {
+      "title": "运行边界",
+      "items": [
+        "core 无第三方依赖；aria2 是独立 JNI artifact，不是默认 Engine。",
+        "约 50 ms 取消检查只覆盖限速等待与退避，阻塞 HTTP 读取另有超时；transferredBytes 不统计失败尝试流量。"
+      ]
+    }
+  ]
+}

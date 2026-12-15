@@ -19,13 +19,13 @@ Anabranch Core 采用严格的单向分层架构：上层编排与状态持久�
                            └─► Aria2Native (runOnce) ──► libaria2 .so ────────┘
 ```
 
-## 交互式历史图谱资产说明
+## 交互式架构图
 
-下面嵌入仓库既有交互页面 [`/diagrams/anabranch-architecture.html`](/diagrams/anabranch-architecture.html)（随站保留的静态预览资产）。**请注意甄别**：该图实际描绘的是仓储运维辅助脚本（多远端镜像同步）而非上述 Java 下载库本身；要理解 Java 下载核心的真实结构与一次运行链路，请以上方分层图及下方《一次真实运行》源码走读为准。
+下面嵌入交互式架构图 [`/diagrams/anabranch-architecture.html`](/diagrams/anabranch-architecture.html)（由 `docs-site/diagrams/architecture.json` 维护，通过 `docs-site/scripts/render-architecture.py` 生成），展示核心分块下载、重试决策、续传状态与可选 `aria2` 独立 API 的调用边界：
 
 <DiagramFrame
   src="/diagrams/anabranch-architecture.html"
-  title="仓库保留历史交互架构图"
+  title="Anabranch Core 多源分块调度与独立 aria2 交互架构图"
   aspect="710 / 448"
   new-tab-label="在新窗口全屏打开 ↗"
 />

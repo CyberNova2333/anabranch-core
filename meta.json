@@ -31,26 +31,30 @@
     "Gradle"
   ],
   "tags": [
+    "java",
+    "android",
     "download-library",
     "multi-source",
     "segmented-download",
-    "android",
-    "java"
+    "resumable-download",
+    "checksum",
+    "aria2",
+    "jni"
   ],
   "summary": {
-    "zh": "面向 Java 8 与 Android (minSdk 21) 的无第三方依赖多源分块下载库，支持多镜像分块下载、失败换源重试、断点续传与哈希校验，另附可选的 aria2 JNI 后端。",
-    "en": "Zero-dependency multi-source segmented download library for Java 8 and Android (minSdk 21) with mirror failover, resume support, digest verification, and an optional aria2 JNI backend."
+    "zh": "面向 Java 8 与 Android minSdk 21 的无第三方依赖多源分块下载库，支持镜像换源、有界重试、断点续传及调用方提供摘要时的校验；另有使用独立下载 API 的 aria2 JNI artifact。",
+    "en": "Zero-dependency segmented downloader for Java 8 and Android minSdk 21 with mirror failover, bounded retries, resume, and verification when digests are supplied; an optional aria2 JNI artifact has its own download API."
   },
   "highlights": {
     "zh": [
       "核心模块使用纯 Java 8 编写，不依赖第三方库或 Android 专有 API，可直接用于 minSdk 21 项目",
-      "支持从多个镜像源同时拉取不同分块，按下载速度分配剩余分块，并在合并前校验文件摘要",
-      "除纯 Java 实现外，还提供了一个单独打包的 aria2 JNI 原生下载后端模块"
+      "按策略从多个镜像拉取不同分块，支持吞吐感知或加权轮询；提供相应摘要时校验分块或整文件",
+      "aria2 JNI 模块独立打包、采用独立下载 API，不实现 core Engine，也不复用核心 Policy 选源"
     ],
     "en": [
       "Core module written in plain Java 8 with zero third-party dependencies, compatible with Android minSdk 21",
-      "Downloads segments across multiple mirrors, schedules chunks by speed, and verifies file digests",
-      "Provides an optional standalone aria2 JNI native backend artifact alongside the pure-Java engine"
+      "Schedules segments across mirrors with throughput-aware or weighted policies; verifies chunks or the whole file when corresponding digests are supplied",
+      "The separately packaged aria2 JNI downloader has its own API and does not implement core Engine or use core Policy selection"
     ]
   },
   "quickStart": [
@@ -61,12 +65,13 @@
     "stage": "日常维护",
     "stageEn": "Maintained",
     "milestone": {
-      "zh": "已完成纯 Java 分块下载核心与 aria2 JNI 模块的单元测试和编译流水线。",
-      "en": "Pure-Java segmented downloader and optional aria2 JNI module are tested and built via CI."
+      "zh": "维护纯 Java 分块下载、重试与续传核心，以及独立 aria2 JNI 集成；主机验证与 Android 原生设备验收分别记录。",
+      "en": "Maintains the Java segmented download, retry, and resume core plus separate aria2 JNI integration; host checks and Android device validation are recorded separately."
     }
   },
   "additionalTermsConsent": {
     "CyberNova": true
   },
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-04",
+  "architectureUrl": "https://docs.cbnv.me/anabranch-core/diagrams/anabranch-architecture.html"
 }

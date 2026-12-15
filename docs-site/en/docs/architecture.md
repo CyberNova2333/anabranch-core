@@ -15,13 +15,13 @@ Anabranch Core maintains strict unidirectional layering: coordination and state 
                            └─► Aria2Native (runOnce) ──► libaria2 .so ──────────┘
 ```
 
-## Preserved Interactive Diagram Artifact
+## Interactive Architecture Diagram
 
-Below is the preserved interactive static page [`/diagrams/anabranch-architecture.html`](/diagrams/anabranch-architecture.html). **Note**: that legacy diagram depicts repository multi-remote sync helpers rather than the Java multi-source chunked downloader itself. Refer to the architecture diagram above and the step-by-step trace below for the actual download library implementation.
+The interactive diagram below ([`/diagrams/anabranch-architecture.html`](/diagrams/anabranch-architecture.html), maintained via `docs-site/diagrams/architecture.json` and `docs-site/scripts/render-architecture.py`) maps the core chunked downloader, retry decisions, resume/integrity state, and the standalone `aria2` API boundary:
 
 <DiagramFrame
   src="/diagrams/anabranch-architecture.html"
-  title="Preserved Legacy Static Diagram"
+  title="Anabranch Core Multi-Source Chunk Scheduling & aria2 Boundary Diagram"
   aspect="710 / 448"
   new-tab-label="Open Fullscreen ↗"
 />
