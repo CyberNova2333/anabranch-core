@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | `Downloader.java` | 下载编排、线程池分块调度、退避预算与成品提交 | `newBuilder` / `download` / `probeAll` / `commit` | 上层应用；全部三套核心测试 |
 | `Request.java` / `Result.java` | 不可变任务参数描述与交付字节/校验汇总 | `Request.of` / `allowResume` / `chunkVerified` | 调用方、`Downloader`、`Aria2Downloader` |
-| `Source.java` / `SourceSet.java` | 镜像 URL 解析回调、运行期禁用状态与 EMA 吞吐跟踪 | `Source.Resolver` / `recordSuccess` / `available` | `Downloader`、`Policy`、`Aria2Downloader` |
+| `Source.java` / `SourceSet.java` | 镜像 URL 解析回调、运行期禁用状态与 EMA 吞吐跟踪 | `Source.Resolver` / `onSuccess` / `available` | `Downloader`、`Policy`、`Aria2Downloader` |
 | `Policy.java` / `Stats.java` / `ChunkRef.java` | 选源算法、失败处置状态机及分块区间元数据 | `fastestFirst` / `weighted` / `Decision` | `Downloader`、`MultiSourceTest` |
 | `ResumeState.java` / `Integrity.java` | `.part`/`.meta` v2 格式读写与逐块/整份 SHA-256 契约 | `anabranch-meta/2` / `matches` / `hashFor` | `Downloader`、`SingleSourceTest` |
 | `Engine.java` / `HttpEngine.java` / `Probe.java` / `ProbeReport.java` | 只负责探头与闭区间写入的传输接口及默认 JDK 实现 | `probe` / `fetchRange` / `Accept-Encoding: identity` | `Downloader`、`SingleSourceTest` |
@@ -36,7 +36,7 @@
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
 | `SingleSourceTest.java` | 单源探测、半截断连续传、第 2 块坏块拦截、ETag 变更作废、无 Range 降级 | `main`（21 项断言） | `tools/run-checks.sh`、`build.gradle.kts` |
-| `MultiSourceTest.java` | 多源分片散列、挂源切换、全挂汇总、预算超限拦截与退避测量 | `main`（33 项断言） | `tools/run-checks.sh`、`build.gradle.kts` |
+| `MultiSourceTest.java` | 多源分片、重试决定与换源、无备源退出及续传状态、预算拦截与退避 | `main`（47 项断言） | `tools/run-checks.sh`、`build.gradle.kts` |
 | `ThrottleTest.java` | 写入侧全局限速令牌桶速率收敛与取消及时性测试 | `main`（13 项断言） | `tools/run-checks.sh`、`build.gradle.kts` |
 
 ## `aria2/`

@@ -8,13 +8,17 @@
 | --- | --- | --- |
 | `Downloader` | `download(Request, SourceSet, Listener, Cancellation)`<br>`download(Request, String url, Listener, Cancellation)`<br>`probeAll(String key, SourceSet, Cancellation)` | 线程安全可复用；每次 `download` 开始都会重置 `SourceSet` 运行期禁用标记 |
 | `Request` | `key`, `target`, `integrity`, `chunks`, `allowResume`<br>`Request.of(key, target)` | `chunks <= 0` 时退回构建器默认分块数；简写 `of` 不含摘要、允许续传 |
-| `Result` | `totalBytes`, `etag`, `chunkVerified`, `transferredBytes` | `etag` 非空（无则返回 `""`）；`transferredBytes` 记录本次实际网络读入字节，可用于区分续传与重下 |
+| `Result` | `totalBytes`, `etag`, `chunkVerified`, `transferredBytes` | `etag` 非空（无则返回 `""`）；`transferredBytes` 累加本次成功完成的块字节，排除既有续传块及失败尝试、校验失败的重传开销，可区分续传与重下，但不是实际网络流量 |
 | `Source` | `id`, `weight` (`>=1`), `maxChunks`, `enabled`, `Resolver`<br>`Source.ofBase(id, base)` / `Source.ofUrl(id, url)` | **调用方须确保同组内各源指向逐字节相同的文件**；注：`maxChunks` 目前仅存元数据，暂未做单源并发拦截 |
 | `SourceSet` | `SourceSet(List<Source>, Policy)` / `SourceSet.single(url)` | 默认采用 `Policy.fastestFirst()`；持有各源的只读运行期 `Stats` |
 | `Integrity` | `chunkSize`, `chunkHashes[]`, `wholeSha256`<br>`Integrity.wholeOnly(sha256)` | 摘要均为小写十六进制 SHA-256 字符串；存在 `chunkHashes` 时分块大小固定对齐 `chunkSize` |
 | `ProbeReport` | `ok`, `failed`, `sizesAgree`, `size`, `etagsAgree`, `anyUsable()` | 探测汇总结构；`etagsAgree == false` 仅为提示信息，不影响续传启用 |
 | `Listener` | `onTotal`, `onProgress`, `onSpeed(double bytesPerSec)`,<br>`onChunkDone`, `onChunkVerifyFailed`, `onSourceSwitch` | 默认方法全为 no-op，提供 `Listener.NONE`；单位严格为**字节/秒**，不做 MiB/MB 换算 |
-| `Cancellation` | `boolean isCancelled()` / `Cancellation.NONE` | 引擎读取、令牌桶限速及退避等待期间每隔约 50ms 轮询检查一次 |
+| `Cancellation` | `boolean isCancelled()` / `Cancellation.NONE` | 令牌桶限速和退避等待约每 50ms 检查；内置 `HttpEngine` 在每次阻塞读取前检查，读取停滞时不保证 50ms 响应。默认连接/读取超时为 15/30 秒，探测也受这些超时约束 |
+
+## 重试决定的执行边界
+
+`RETRY_SAME` 固定重试原源；如果原源已被其他分片禁用，则从剩余可用源重选。`SWITCH_SOURCE` 会先从该次候选集合中排除刚失败的源，再调用 `Policy.pick`；没有其他可用源时，完成本轮退避后，在下一轮选源时停止该块，不再发送请求，并按可续传规则保留 `.part`/`.meta`。因此默认策略下，单源或仅剩一源时第二次失败可早于 6 次上限结束；6 次与失败时间预算都是上限，不保证用满。`DISABLE_SOURCE` 仍在整次下载中禁用该源。`onSourceSwitch` 保留原有通知语义：原地重试时 `from` 与 `to` 可以相同。可用性以每轮 `available()` 快照为准；其他分片之后的禁用不撤回已选中或在途请求。
 
 ## 扩展点一：自定义 `Engine`（例如接入 OkHttp / Cronet）
 

@@ -28,9 +28,9 @@ public interface Policy {
     Decision onFailure(Source s, ChunkRef chunk, Throwable e, int attempt, Stats stats);
 
     enum Decision {
-        /** 同一条源再试一次。适合超时、连接重置这类瞬时故障。 */
+        /** 同一条源再试一次；若已被其他分片禁用，则从剩余可用源重新选路。 */
         RETRY_SAME,
-        /** 换一条源试。 */
+        /** 从其他可用源中选一条；没有备源则停止该块重试。 */
         SWITCH_SOURCE,
         /** 本次下载内把这条源拉黑，并换一条。 */
         DISABLE_SOURCE,

@@ -41,11 +41,15 @@ Pending ('P') chunk
   ──▶ RateLimiter.acquire(...) + RandomAccess/FileChannel 落盘
   ──▶ 标记 Downloaded ('D')
   ──▶ (若含 chunkHash) SHA-256 校验:
-        ├─ 匹配 ─▶ 标记 Verified ('V'), SourceSet.recordSuccess(EMA α=0.3)
+        ├─ 匹配 ─▶ 标记 Verified ('V'), SourceSet.onSuccess(EMA α=0.3)
         └─ 不符 ─▶ 回退 'P', Listener.onChunkVerifyFailed(...), 抛异常进退避/切源
 ```
 
 任何一步失败都会累加该块失败耗时，在[调度器](../../src/io/anabranch/Downloader.java) 中受最多 `6` 次尝试、`chunkRetryBudgetMs`（默认 `60_000` ms，只计失败尝试与退避等待）以及上限 `2000` ms 指数退避制约；默认策略在第 1 次失败原地重试，第 2 次切换至备源，对某条源连续失败满 3 次则在本次下载期间将其禁用。整次下载的写入速率由全局共享的[令牌桶限速器](../../src/io/anabranch/RateLimiter.java) 控制。
+
+`RETRY_SAME` 固定重试原源；如果原源已被其他分片禁用，则从剩余可用源重选。`SWITCH_SOURCE` 会先从该次候选集合中排除刚失败的源，再调用 `Policy.pick`；没有其他可用源时，完成本轮退避后，在下一轮选源时停止该块，不再发送请求，并按可续传规则保留 `.part`/`.meta`。因此默认策略下，单源或仅剩一源时第二次失败可早于 6 次上限结束；6 次与失败时间预算都是上限，不保证用满。`DISABLE_SOURCE` 仍在整次下载中禁用该源。`onSourceSwitch` 保留原有通知语义：原地重试时 `from` 与 `to` 可以相同。可用性以每轮 `available()` 快照为准；其他分片之后的禁用不撤回已选中或在途请求。
+
+取消检查也有不同边界：限速与退避等待约每 50ms 检查；内置 `HttpEngine` 在每次 `InputStream.read` 前检查，阻塞读本身不能保证该时延，默认连接/读取超时为 15/30 秒。完成后 `Result.transferredBytes` 只累计本次成功完成的块，不计既有续传块或失败传输、校验重传开销。
 
 ## Step 4: 全量核验与替换提交成品
 

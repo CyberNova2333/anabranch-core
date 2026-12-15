@@ -8,7 +8,7 @@ public final class Result {
     public final String etag;
     /** 是否每一块都按 {@link Integrity} 逐块校验过。 */
     public final boolean chunkVerified;
-    /** 本次实际从网络取的字节数（续传时小于 totalBytes）。 */
+    /** 本次成功完成的块字节数；不含既有续传块及失败尝试/校验失败的重传开销，不是网络流量计数。 */
     public final long transferredBytes;
 
     public Result(long totalBytes, String etag, boolean chunkVerified, long transferred) {

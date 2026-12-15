@@ -20,6 +20,18 @@ Synced through 62b5339298efc9eca6a163268715a58fd6c7e2d0（及本次入口登记�
 
 Synced through c78511e58b27d7fb697a4188854a23ca0bceb28f（及本次回放工作树）
 
+## 2026-12-02：落实重试决策契约并限定统计与取消承诺
+
+- 触发：文档与实现存在差异；采用 `foreground patch`。保留 `Policy.Decision` 的公开语义，在调度器落实决策，而不是删除已公开的 `RETRY_SAME` / `SWITCH_SOURCE` 区别。
+- `RETRY_SAME` 固定使用仍可用的失败源，不再次交给 `pick`；若该源已被其他块禁用，则只在仍可用的源中重新选择。`SWITCH_SOURCE` 排除本次失败源，无其他可用源时该块失败，错误向下载调用传播，并保留 `.part` / `.meta` 供后续续传。
+- 明确兼容性边界：默认单源或最后一源在第二次失败请求换源时结束，不继续用同一源耗尽最多 6 次预算；次数与时间预算是上限，不保证一定耗尽。没有绕过禁用、次数或耗时约束。保留 `Listener.onSourceSwitch` 对同源重试的原有通知约定。
+- 修正 `transferredBytes` 为本次成功完成块的字节数，排除续传已完成块和失败尝试流量；取消的约 50 ms 响应仅限令牌桶等待及退避，不覆盖阻塞式 HTTP 读，说明默认连接 / 读取超时 15 / 30 秒。
+- 行为验证：补充加权轮询策略和始终选首项策略的 `a,a,b` 尝试序列、同源及换源通知、单源首轮请求换源与默认第二次换源、异常传播和续传文件保留断言。旧停滞镜像夹具的单字节探测超时先在原实现与原测试中独立复现，再仅对探测放行，使原失败预算测试实际进入数据传输。
+- 验证结果：`sh tools/run-checks.sh` 连续四轮全部退出 0；每轮均包含 Java 8 核心及 aria2 编译、19 文件边界检查，以及 `SingleSourceTest` 21/0、`MultiSourceTest` 47/0、`ThrottleTest` 13/0、`Aria2FailoverTest` 10/0。`validate_repo_docs.py --lite` 和 `pnpm --dir docs-site run docs:build` 均退出 0。
+- 范围：未改 C++、Android 或原有 aria2 打包工作树修改；没有运行 NDK 构建或设备测试。2026-11-15 的 31/2 记录保留为历史证据，不再代表本次结果。未提交、推送或发布。
+
+Synced through c78511e58b27d7fb697a4188854a23ca0bceb28f（本次重试及文档修正在工作树；不声明已发布）。
+
 ## 2026-11-15：升级为 Standard 模式并重置全仓文档体系
 
 - 模式升级：将 `repo-docs/` 从 Lite 扩展为 Standard 模式，新增 `modules/scheduling-and-failover.md`、`modules/resume-and-integrity.md`、`modules/engine-and-aria2-boundary.md` 与 `glossary.md`，补全中层行为机制、常量契约与边界示例。

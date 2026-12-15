@@ -9,6 +9,9 @@ This page explains the concrete scheduling formulas, retry budget boundaries, `.
    - `Policy.weighted()` performs atomic weighted round-robin using `Source.weight`.
 2. **Failure Decisions & Retry Budget**:
    - Default failure logic: `consecutiveFailures >= 3` -> `DISABLE_SOURCE`; `attempt <= 1` -> `RETRY_SAME`; else -> `SWITCH_SOURCE`. Runtime disable flags reset at the start of every `download()` call.
+
+   `RETRY_SAME` pins the previous source; if another chunk has disabled it, selection falls back to the remaining available sources. `SWITCH_SOURCE` removes the failed source from that attempt's candidates before calling `Policy.pick`. If no alternative is available, the current backoff completes and source selection stops the chunk on the next loop without sending another request; resumable `.part`/`.meta` state is retained. With the default policy, a single remaining source can therefore stop after its second failure; six attempts and the time budget are ceilings, not guaranteed attempt counts. `DISABLE_SOURCE` still disables the source for the download. Existing `onSourceSwitch` notifications are preserved: `from` may equal `to` for an in-place retry. Availability uses each loop's `available()` snapshot; a later disable by another chunk does not retract an already selected or in-flight request.
+
    - `Downloader` bounds each chunk to `MAX_ATTEMPTS_PER_CHUNK = 6`, exponential backoff `min(2000, 200 << min(attempt - 1, 16))` ms (polling `Cancellation` every `50` ms), and `chunkRetryBudgetMs` (default `60_000` ms) counting **only failure time and backoff** so healthy slow mirrors are never prematurely aborted.
 
 ## Resumable State (`.meta` v2) & Commit Order

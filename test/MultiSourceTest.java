@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
+import java.nio.channels.WritableByteChannel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -88,7 +89,8 @@ public class MultiSourceTest {
             } else {
                 x.sendResponseHeaders(200, len);
             }
-            if (stallMs > 0) {
+            // 探测必须先成功，预算用例才真正进入分片重试；仅停滞实际区间传输。
+            if (stallMs > 0 && !(partial && from == 0 && to == 0)) {
                 try { Thread.sleep(stallMs); } catch (InterruptedException ignored) {}
                 x.close();                       // 一个字节都不发，让客户端熬到读超时
                 return;
@@ -112,6 +114,10 @@ public class MultiSourceTest {
             testSpreadsAcrossSources(a, b, c, dir);
             testDeadSourceIsRoutedAround(a, b, c, dir);
             testSourceSwitchReportsRealTarget(a, b, c, dir);
+            testRetryDecisionControlsNextSource(a, b, c, dir, true);
+            testRetryDecisionControlsNextSource(a, b, c, dir, false);
+            testSwitchWithoutAlternativeStops(a, b, c, dir, false);
+            testSwitchWithoutAlternativeStops(a, b, c, dir, true);
             testAllDeadReportsEverySource(a, b, c, dir);
             testProbeAllCatchesSizeMismatch(a, b, c);
             testCrossSourceResumeKeepsProgress(a, b, c, dir);
@@ -132,16 +138,22 @@ public class MultiSourceTest {
     /** 三条源都好时，分片应当真的散开，而不是全压在第一条上。 */
     static void testSpreadsAcrossSources(Mirror a, Mirror b, Mirror c, File dir) throws Exception {
         reset(a, b, c);
-        File out = new File(dir, "spread.bin");
-        SourceSet set = set(a, b, c);
-        Result r = dl(12).download(new Request("f", out, null, 12, true), set,
-                Listener.NONE, Cancellation.NONE);
-        check("多源下完内容一致", same(out, BODY), "");
-        int used = (a.served.get() > 0 ? 1 : 0) + (b.served.get() > 0 ? 1 : 0)
-                 + (c.served.get() > 0 ? 1 : 0);
-        check("分片真的散到多条源", used >= 2,
-                "a=" + a.served + " b=" + b.served + " c=" + c.served);
-        check("总量正确", r.totalBytes == BODY.length, "" + r.totalBytes);
+        // 统一注入短暂回环延迟，避免首块在并发线程尚未进入选源时已完成并垄断后续分片。
+        a.delayMs = b.delayMs = c.delayMs = 50;
+        try {
+            File out = new File(dir, "spread.bin");
+            SourceSet set = set(a, b, c);
+            Result r = dl(12).download(new Request("f", out, null, 12, true), set,
+                    Listener.NONE, Cancellation.NONE);
+            check("多源下完内容一致", same(out, BODY), "");
+            int used = (a.served.get() > 0 ? 1 : 0) + (b.served.get() > 0 ? 1 : 0)
+                     + (c.served.get() > 0 ? 1 : 0);
+            check("分片真的散到多条源", used >= 2,
+                    "a=" + a.served + " b=" + b.served + " c=" + c.served);
+            check("总量正确", r.totalBytes == BODY.length, "" + r.totalBytes);
+        } finally {
+            reset(a, b, c);
+        }
     }
 
     /** 一条源全挂 → 自动绕开，下载仍然成功。 */
@@ -208,6 +220,80 @@ public class MultiSourceTest {
                 !tos.isEmpty() && tos.get(0) != null && tos.get(0).id.equals("b"),
                 tos.isEmpty() ? "" : String.valueOf(tos.get(0) == null ? null : tos.get(0).id));
         a.dead = false;
+    }
+
+    /** 用单块、单线程和真实 HTTP 验证重试决定，不依赖并发选路顺序。 */
+    static void testRetryDecisionControlsNextSource(Mirror a, Mirror b, Mirror c, File dir,
+                                                    boolean weighted) throws Exception {
+        reset(a, b, c);
+        a.dead = true;
+        Policy policy = weighted ? Policy.weighted() : new Policy() {
+            public Source pick(List<Source> candidates, Stats stats, ChunkRef chunk) {
+                return candidates.get(0);
+            }
+            public Decision onFailure(Source s, ChunkRef chunk, Throwable e, int attempt, Stats stats) {
+                return attempt == 1 ? Decision.RETRY_SAME : Decision.SWITCH_SOURCE;
+            }
+        };
+        SourceSet sources = new SourceSet(Arrays.asList(
+                Source.ofBase("a", a.base()), Source.ofBase("b", b.base())), policy);
+        List<String> attempts = new ArrayList<>(), notifications = new ArrayList<>();
+        File out = new File(dir, weighted ? "retry-weighted.bin" : "retry-first.bin");
+        Downloader.newBuilder().engine(recordingEngine(a, attempts))
+                .defaultChunks(1).maxConcurrent(1).chunkRetryBudgetMs(0).build()
+                .download(new Request("f", out, null, 1, true), sources, new Listener() {
+                    public void onSourceSwitch(Source from, Source to, ChunkRef chunk, Throwable why) {
+                        notifications.add(from.id + "->" + to.id);
+                    }
+                }, Cancellation.NONE);
+        String label = weighted ? "轮转策略" : "始终首选策略";
+        check(label + "遵守原源重试后排除失败源", attempts.equals(Arrays.asList("a", "a", "b")),
+                attempts.toString());
+        check(label + "保留原地重试与实际切换通知", notifications.equals(Arrays.asList("a->a", "a->b")),
+                notifications.toString());
+        check(label + "换源后内容正确", same(out, BODY), "");
+        reset(a, b, c);
+    }
+
+    /** 明确要求换源但没有备源时，不把同一源再试冒充切换。 */
+    static void testSwitchWithoutAlternativeStops(Mirror a, Mirror b, Mirror c, File dir,
+                                                   boolean defaultPolicy) throws Exception {
+        reset(a, b, c);
+        a.failAfterServed = 1; // Range 探测成功后，实际区间请求返回 503。
+        Policy switchOnly = new Policy() {
+            public Source pick(List<Source> candidates, Stats stats, ChunkRef chunk) { return candidates.get(0); }
+            public Decision onFailure(Source s, ChunkRef chunk, Throwable e, int attempt, Stats stats) {
+                return Decision.SWITCH_SOURCE;
+            }
+        };
+        SourceSet sources = new SourceSet(Arrays.asList(Source.ofBase("a", a.base())),
+                defaultPolicy ? Policy.fastestFirst() : switchOnly);
+        List<String> attempts = new ArrayList<>();
+        File out = new File(dir, defaultPolicy ? "default-without-alternative.bin" : "switch-without-alternative.bin");
+        String message = "";
+        try {
+            Downloader.newBuilder().engine(recordingEngine(a, attempts)).defaultChunks(1).maxConcurrent(1)
+                    .chunkRetryBudgetMs(0).build().download(new Request("f", out, null, 1, true),
+                            sources, Listener.NONE, Cancellation.NONE);
+        } catch (IOException error) { message = String.valueOf(error.getMessage()); }
+        String label = defaultPolicy ? "默认单源第二次失败" : "显式请求换源";
+        check(label + "无备源时明确停止", message.contains("没有可切换的其他可用源"), message);
+        check(label + "不再请求原源", attempts.equals(defaultPolicy ? Arrays.asList("a", "a") : Arrays.asList("a")), attempts.toString());
+        check("换源失败保留续传状态", new File(out.getPath() + ".meta").isFile(), "");
+        check("换源失败保留部分文件且不提交成品", new File(out.getPath() + ".part").isFile() && !out.exists(), "");
+        reset(a, b, c);
+    }
+
+    static Engine recordingEngine(Mirror a, List<String> attempts) {
+        HttpEngine http = new HttpEngine(2000, 1500, "anabranch-test", Logger.NONE);
+        return new Engine() {
+            public Probe probe(String url, Cancellation cancel) throws IOException { return http.probe(url, cancel); }
+            public void fetchRange(String url, long start, long end, WritableByteChannel out,
+                                   Listener listener, Cancellation cancel) throws IOException {
+                attempts.add(url.startsWith(a.base()) ? "a" : "b");
+                http.fetchRange(url, start, end, out, listener, cancel);
+            }
+        };
     }
 
     /** 全挂 → 必须报错，而且错误里要能看出每条源各自为什么不行。 */
