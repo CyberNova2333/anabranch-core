@@ -33,7 +33,7 @@ features:
 ## 能力定位与明确边界
 
 ::: info 能做到什么程度（已实现能力）
-- **零依赖纯 Java 8 多源并发**：仅 20 个 `AGPL-3.0-only` 源文件（零 `android.*` 与三方库，兼容 `minSdk 21` 免 desugaring），支持 `Policy.fastestFirst()`（EMA 吞吐/并发）与 `weighted()` 并发调度及 `.part` + `anabranch-meta/2` 跨源断点续传。
+- **零依赖纯 Java 8 多源并发**：仅 20 个 `Apache-2.0` 源文件（零 `android.*` 与三方库，兼容 `minSdk 21` 免 desugaring），支持 `Policy.fastestFirst()`（EMA 吞吐/并发）与 `weighted()` 并发调度及 `.part` + `anabranch-meta/2` 跨源断点续传。
 - **失败预算熔断与强摘要检验**：默认单块 6 次退避与 `chunkRetryBudgetMs`（`60s` 纯失败计时），逐块与整份 SHA-256 检验后原子重命名；支持插拔自定义 `Engine`（如 OkHttp）、`Policy` 与 `Source.Resolver`。
 - **可选 `aria2` 原生后端隔离**：通过独立 `GPL-3.0-or-later` `anabranch-aria2` AAR 无缝切换 `libaria2`，不污染纯 Java 调用方许可证与体积。
 :::

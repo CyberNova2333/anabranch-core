@@ -1,0 +1,25 @@
+Anabranch Core
+Copyright (c) 2026 CyberNova (https://github.com/CyberNova2333)
+
+This product includes software developed by CyberNova for the
+Anabranch Core project (https://github.com/CyberNova2333/anabranch-core),
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Separate / Upstream License Boundaries:
+
+1. Optional `anabranch-aria2` AAR (`GPL-3.0-or-later`, distributed as a
+   separate artifact; never mixed into the pure-Java core JAR):
+   - The AAR statically links GNU aria2 (`GPL-2.0-or-later`, with the
+     upstream OpenSSL linking exception retained) plus GnuTLS/libtasn1/
+     leancrypto/nettle/GMP/libxml2/libssh2/SQLite/zlib components.
+   - The combined binary package is distributed under `GPL-3.0-or-later`;
+     CyberNova's JNI/Java glue remains Apache-2.0, which is one-way
+     compatible with GPLv3 for this combination.
+   - Component inventory, original license texts, and the corresponding
+     source obligations are recorded in `aria2/THIRD-PARTY-NOTICES.md`
+     and inside the AAR at `META-INF/licenses/`.
+
+2. Documentation site assets keep their own licenses (see
+   `ASSETS_LICENSES.md`): fonts under SIL OFL 1.1, Anime.js under MIT,
+   and original documentation content additionally licensed under
+   CC BY-SA 4.0.

@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Anabranch Core: see LICENSE and the project additional terms.
+// SPDX-License-Identifier: Apache-2.0
+// This file is part of Anabranch Core and is licensed under Apache-2.0 (see LICENSE and NOTICE).
 import type { Router } from 'vitepress';
 
 export const STORAGE_KEY_USER_LANG = 'cbnv_user_lang';

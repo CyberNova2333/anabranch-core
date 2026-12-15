@@ -154,7 +154,7 @@ jobs:
       - name: 组装 AAR（classes.jar + jni/*.so + NOTICES + META-INF/licenses）
         run: bash aria2/native/package-aar.sh out "out/anabranch-aria2-${VERSION}.aar" out/licenses
 
-      # GPLv3 §6 / AGPLv3 §6 的「对应源码」：分发 .so 就得让同一份源码持续可得。不能只靠上游
+      # GPLv3 §6 的「对应源码」：分发 .so 就得让同一份源码持续可得。不能只靠上游
       # 服务器（URL 会挪），所以把锁定的上游 tarball（原文件，sha256 不变）+ 本
       # commit 的胶水与构建脚本打成一个包，发版时作为 GitHub Release 资产与 AAR
       # 并列存放。
@@ -173,11 +173,13 @@ jobs:
           fi
           cp -r aria2/native aria2/src aria2/THIRD-PARTY-NOTICES.md "$cs/anabranch/aria2/"
           cp -r src/io/anabranch "$cs/anabranch/src/io/"
-          cp LICENSE LICENSE-ADDITIONAL_TERMS-zh-CN.md LICENSE-ADDITIONAL_TERMS-en.md "$cs/anabranch/"
+          mkdir -p "$cs/anabranch/licenses"
+          cp LICENSE NOTICE ASSETS_LICENSES.md "$cs/anabranch/"
+          cp licenses/GPL-3.0.txt "$cs/anabranch/licenses/"
           cp .github/workflows/build-aria2.yml "$cs/anabranch/"
           ( cd "$cs/upstream" && sha256sum -- * > SHA256SUMS.txt )
           {
-            echo "anabranch-aria2 对应源码包（GPLv3 §6 / AGPLv3 §6）"
+            echo "anabranch-aria2 对应源码包（GPLv3 §6）"
             echo
             echo "仓库 commit：${GITHUB_SHA}"
             echo "构建面：$( [ "${ARIA2_SLIM:-0}" = "1" ] && echo '裁剪（ARIA2_SLIM=1）' || echo '全量' )"
@@ -189,7 +191,7 @@ jobs:
             echo
             echo "复现：解压 upstream/ 各包，按 anabranch/build-aria2.yml 的步骤设置 NDK r25c 与 *_SRC 环境变量，"
             echo "      运行 anabranch/aria2/native/build-aria2.sh；产物自检通过即与发布的 .so 功能面一致。"
-            echo "许可：组合体依 AGPLv3 §13 与 GPLv3 兼容组合机制分发（原 aria2 遵循 GPL-3.0-or-later，本项目胶水与 Java 侧遵循 AGPL-3.0-only），组件清单与原文见 anabranch/aria2/THIRD-PARTY-NOTICES.md 与 AAR 内 META-INF/licenses/。"
+            echo "许可：组合二进制整体按 GPL-3.0-or-later 分发（原 aria2 遵循 GPL-2.0-or-later 并保留上游 OpenSSL 链接例外；本项目胶水与 Java 侧遵循 Apache-2.0，与 GPLv3 单向兼容），组件清单与原文见 anabranch/aria2/THIRD-PARTY-NOTICES.md 与 AAR 内 META-INF/licenses/。"
           } > "$cs/README.txt"
           tar czf "out/anabranch-aria2-${VERSION}-corresponding-source${SLIM_SUFFIX}.tar.gz" "$cs"
           ls -la out/*.tar.gz

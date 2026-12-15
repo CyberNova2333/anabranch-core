@@ -16,7 +16,7 @@ usage="用法: package-aar.sh <so目录> <输出.aar> <licenses目录>"
 SODIR="${1:?$usage}"
 OUT="${2:?$usage}"
 LICDIR="${3:?$usage}"
-for lic in INDEX.txt AGPL-3.0.txt GPL-3.0.txt LICENSE-ADDITIONAL_TERMS-zh-CN.md LICENSE-ADDITIONAL_TERMS-en.md; do
+for lic in INDEX.txt Apache-2.0.txt GPL-3.0.txt NOTICE ASSETS_LICENSES.md; do
     [ -f "$LICDIR/$lic" ] || { echo "✗ $LICDIR 不是 collect-licenses.sh 的输出（缺 $lic）" >&2; exit 1; }
 done
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

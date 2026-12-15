@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
-# Anabranch Core: see LICENSE and both LICENSE-ADDITIONAL_TERMS texts.
+# SPDX-License-Identifier: Apache-2.0
+# This file is part of Anabranch Core and is licensed under Apache-2.0 (see LICENSE and NOTICE).
 """Build and verify a complete, dependency-free policy replay publication."""
 from __future__ import annotations
 import argparse
@@ -19,7 +19,7 @@ REPOSITORY = "CyberNova2333/anabranch-core"
 ORIGIN = "https://anabranch-core.cbnv.me"
 DOCS = "https://docs.cbnv.me/anabranch-core/"
 CORE = ["Source.java", "Stats.java", "ChunkRef.java", "Policy.java"]
-LICENSES = ["LICENSE", "LICENSE-ADDITIONAL_TERMS-zh-CN.md", "LICENSE-ADDITIONAL_TERMS-en.md", "ASSETS_LICENSES.md", "IMPLEMENTATION-GUIDE.zh-en.md"]
+LICENSES = ["LICENSE", "NOTICE", "ASSETS_LICENSES.md"]
 STATIC = ["replay.js", "replay.css", "mark.svg"]
 SOURCE_INPUTS = ["demo/PolicyReplay.java", "demo/page.html", "demo/replay.js", "demo/replay.css", "demo/mark.svg",
                  "tools/public_demo.py", "tools/test_public_demo.py"] + ["src/io/anabranch/" + p for p in CORE] + LICENSES
@@ -118,8 +118,7 @@ def identity(publication: bool) -> dict:
               "sourceClean": not dirty, "execution": "build-time-java-policy",
               "runtime": "static-record-replay", "transferPerformed": False,
               "tlsTested": False, "downloadTested": False, "throughputMeasured": False,
-              "canonicalUrl": ORIGIN + "/", "license": "AGPL-3.0-only",
-              "additionalTerms": ["licenses/LICENSE-ADDITIONAL_TERMS-zh-CN.md", "licenses/LICENSE-ADDITIONAL_TERMS-en.md"]}
+              "canonicalUrl": ORIGIN + "/", "license": "Apache-2.0"}
     if publication:
         required = {"GITHUB_REPOSITORY": REPOSITORY, "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": commit,
                     "GITHUB_EVENT_NAME": "workflow_dispatch"}
@@ -217,8 +216,7 @@ def verify(out: Path, source_commit: str, require_publication: bool = False) -> 
     if receipt["sourceTree"] != git("rev-parse", source_commit + "^{tree}"):
         raise ValueError("Source tree mismatch")
     if (receipt["sourceUrl"] != f"https://github.com/{REPOSITORY}/tree/{source_commit}" or
-        receipt["canonicalUrl"] != ORIGIN + "/" or receipt["license"] != "AGPL-3.0-only" or
-        receipt["additionalTerms"] != ["licenses/LICENSE-ADDITIONAL_TERMS-zh-CN.md", "licenses/LICENSE-ADDITIONAL_TERMS-en.md"]):
+        receipt["canonicalUrl"] != ORIGIN + "/" or receipt["license"] != "Apache-2.0"):
         raise ValueError("Source or license declaration mismatch")
 
     if require_publication and (receipt["buildMode"] != "publication" or receipt["sourceClean"] is not True):
@@ -291,8 +289,8 @@ COPY = {
         "TRACE_LABEL": "完整输入与结果 JSON", "POLICY_SOURCE_LABEL": "实际 Policy.java", "FIXTURE_LABEL": "Java 样例生成器",
         "RECEIPT_LABEL": "源码与构建回执", "MANIFEST_LABEL": "完整文件摘要", "NOJS_TITLE": "无需 JavaScript 也能核对来源",
         "NOJS_TEXT": "交互回放需要 JavaScript。你仍可直接阅读固定轨迹 JSON、Java 源码和许可。冷启动样例的速度优先结果依次为 A、B、A、A、B、C；加权轮询为 A、A、A、B、B、C。",
-        "LICENSE_TITLE": "许可与范围", "LICENSE_TEXT": "原创软件与样例沿用 AGPL-3.0-only 及本项目附加条款。站点不包含 aria2 二进制、第三方脚本或下载服务。",
-        "LICENSE_LABEL": "AGPL 完整文本", "TERMS_ZH": "附加条款（中文）", "TERMS_EN": "附加条款（英文参考）", "ASSETS_LABEL": "署名与许可清单",
+        "LICENSE_TITLE": "许可与范围", "LICENSE_TEXT": "原创软件与样例沿用 Apache-2.0（NOTICE 见许可清单）。站点不包含 aria2 二进制、第三方脚本或下载服务。",
+        "LICENSE_LABEL": "Apache-2.0 完整文本", "NOTICE_LABEL": "组合与声明边界", "ASSETS_LABEL": "署名与许可清单",
         "SOURCE_LINK_LABEL": "对应公开源码", "FOOTER": "CyberNova · Anabranch Core"
     },
     "en": {
@@ -310,8 +308,8 @@ COPY = {
         "TRACE_LABEL": "Complete inputs and results JSON", "POLICY_SOURCE_LABEL": "Actual Policy.java", "FIXTURE_LABEL": "Java fixture generator",
         "RECEIPT_LABEL": "Source and build receipt", "MANIFEST_LABEL": "Complete file digests", "NOJS_TITLE": "Inspectable without JavaScript",
         "NOJS_TEXT": "Interactive replay needs JavaScript. You can still read the fixed trace JSON, Java source, and licenses. Cold-start fastest-first results are A, B, A, A, B, C; weighted rotation returns A, A, A, B, B, C.",
-        "LICENSE_TITLE": "License and scope", "LICENSE_TEXT": "Original software and samples retain AGPL-3.0-only and the project's additional terms. This site contains no aria2 binaries, third-party scripts, or download service.",
-        "LICENSE_LABEL": "Full AGPL text", "TERMS_ZH": "Additional terms (Chinese)", "TERMS_EN": "Additional terms (English reference)", "ASSETS_LABEL": "Attribution and license inventory",
+        "LICENSE_TITLE": "License and scope", "LICENSE_TEXT": "Original software and samples use Apache-2.0 (see the notice in the license inventory). This site contains no aria2 binaries, third-party scripts, or download service.",
+        "LICENSE_LABEL": "Full Apache-2.0 text", "NOTICE_LABEL": "Combination and notice boundaries", "ASSETS_LABEL": "Attribution and license inventory",
         "SOURCE_LINK_LABEL": "Corresponding public source", "FOOTER": "CyberNova · Anabranch Core"
     }
 }

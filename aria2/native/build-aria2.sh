@@ -146,7 +146,7 @@ build_deps() { # build_deps <abi> <host> <cc> <cxx> <openssl-target> <extra-cfla
     cp "$ZLIB_SRC/zlib.h" "build-zlib-$abi/zconf.h" "$PREFIX/include/"
     cp "build-zlib-$abi/libz.a" "$PREFIX/lib/libz.a"
 
-    # OpenSSL 3.5.x LTS（Apache-2.0，与 GPLv3/LGPLv3/AGPLv3 完全兼容；全量构建里
+    # OpenSSL 3.5.x LTS（Apache-2.0，与 GPLv3/LGPLv3 完全兼容；全量构建里
     # 两组都要：openssl 组做 TLS；gnutls 组仅供 libssh2 的加密原语——libssh2 不支持
     # gnutls 后端。裁剪构建里只有 openssl 组用它，但反正要编，不为裁剪多开分支）。
     # OpenSSL 3.x 默认在 64 位目标下装到 lib64，必须显式传 --libdir=lib 保持与

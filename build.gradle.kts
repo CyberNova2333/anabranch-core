@@ -72,8 +72,8 @@ publishing {
                 url = "https://github.com/CyberNova2333/anabranch-core"
                 licenses {
                     license {
-                        name = "AGPL-3.0-only"
-                        url = "https://www.gnu.org/licenses/agpl-3.0.html"
+                        name = "Apache-2.0"
+                        url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
                     }
                 }
                 developers {
@@ -107,8 +107,8 @@ publishing {
 // AAR 由 CI（build-aria2.yml）组装——本地 Gradle 编不出 .so，也不该编。发布时
 // 从 CI artifact 取下 anabranch-aria2-<version>.aar 放进 aria2/dist/，本文件
 // 检测到它就注册第二个 publication：packaging=aar、依赖同版 core、许可按
-// THIRD-PARTY-NOTICES.md 的结论标 AGPL-3.0-only / GPL-3.0-or-later（二进制组合整体；
-// Java 源码按 AGPL-3.0-only，依 AGPLv3 §13 与 GPLv3 组合）。Central 对每个构件都要求 sources/javadoc jar，这两个
+// THIRD-PARTY-NOTICES.md 的结论标 Apache-2.0 / GPL-3.0-or-later（二进制组合整体；
+// Java 源码按 Apache-2.0，与 GPLv3 单向兼容）。Central 对每个构件都要求 sources/javadoc jar，这两个
 // 纯 Java 侧的东西本地能出，一并挂上。
 val aria2Aar = layout.projectDirectory.file("aria2/dist/anabranch-aria2-${version}.aar")
 if (aria2Aar.asFile.isFile) {
@@ -143,10 +143,6 @@ if (aria2Aar.asFile.isFile) {
                     "GPL-licensed components; see THIRD-PARTY-NOTICES.md inside the AAR."
             url = "https://github.com/CyberNova2333/anabranch-core"
             licenses {
-                license {
-                    name = "AGPL-3.0-only"
-                    url = "https://www.gnu.org/licenses/agpl-3.0.html"
-                }
                 license {
                     name = "GPL-3.0-or-later"
                     url = "https://www.gnu.org/licenses/gpl-3.0.html"

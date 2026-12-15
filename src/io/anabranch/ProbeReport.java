@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// This file is part of Anabranch Core and is licensed under GNU AGPLv3 with Additional Terms (see LICENSE and LICENSE-ADDITIONAL_TERMS-zh-CN.md; ref: LICENSE-ADDITIONAL_TERMS-en.md).
+// SPDX-License-Identifier: Apache-2.0
+// This file is part of Anabranch Core and is licensed under Apache-2.0 (see LICENSE and NOTICE).
 package io.anabranch;
 
 import java.util.Collections;

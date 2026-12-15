@@ -21,7 +21,7 @@
     "zh": "离线回放：多源调度策略",
     "en": "Offline replay: source selection"
   },
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "primaryLanguage": "Java",
   "techStack": [
     "Java 8",
@@ -69,9 +69,6 @@
       "en": "Maintains the Java segmented download, retry, and resume core plus separate aria2 JNI integration; host checks and Android device validation are recorded separately."
     }
   },
-  "additionalTermsConsent": {
-    "CyberNova": true
-  },
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-15",
   "architectureUrl": "https://docs.cbnv.me/anabranch-core/diagrams/anabranch-architecture.html"
 }

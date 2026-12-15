@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Anabranch Core: see /licenses/LICENSE and the complete project additional terms.
+// SPDX-License-Identifier: Apache-2.0
+// This file is part of Anabranch Core and is licensed under Apache-2.0 (see LICENSE and NOTICE).
 // Displays Java-generated records. No selection algorithm runs in the browser.
 const lang = document.documentElement.lang.startsWith('en') ? 'en' : 'zh';
 const words = lang === 'en' ? {

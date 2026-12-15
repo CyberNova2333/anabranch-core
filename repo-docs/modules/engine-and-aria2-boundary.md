@@ -1,6 +1,6 @@
 # 引擎接口与 aria2 边界
 
-Anabranch 把核心下载库与可选原生后端完全拆成两个独立产物：`src/io/anabranch/` 只写纯 Java 8 字节码、零第三方依赖、`AGPL-3.0-only` 许可；而基于 `libaria2` 的原生 JNI 加速放在相邻的 `aria2/` 目录，由于静态链接 GPLv2+ 的上游库，二进制分发整体适用 `GPL-3.0-or-later`。
+Anabranch 把核心下载库与可选原生后端完全拆成两个独立产物：`src/io/anabranch/` 只写纯 Java 8 字节码、零第三方依赖、`Apache-2.0` 许可；而基于 `libaria2` 的原生 JNI 加速放在相邻的 `aria2/` 目录，由于静态链接 GPLv2+ 的上游库，二进制分发整体适用 `GPL-3.0-or-later`。
 
 这种拆分不仅为了许可证隔离，也防止仅需几百 KB 纯 Java 下载功能的宿主被迫引入原生 `.so` 体积与进程崩溃面。
 

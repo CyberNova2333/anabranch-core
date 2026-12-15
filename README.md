@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.cbnv.me/anabranch-core/">在线文档站</a> · <a href="https://anabranch-core.cbnv.me/">策略轨迹回放</a> · <a href="LICENSE">AGPL-3.0-only</a>
+  <a href="https://docs.cbnv.me/anabranch-core/">在线文档站</a> · <a href="https://anabranch-core.cbnv.me/">策略轨迹回放</a> · <a href="LICENSE">Apache-2.0</a>
 </p>
 
 面向 **Java 8 与 Android (`minSdk 21`)** 的零第三方依赖多源分块下载库：将单个文件拆分为固定字节区间派发至多条同构镜像，提供吞吐测速选源、分块失败切源、跨源断点续传与 SHA-256 逐块/整份校验，另有独立封装的可选 `aria2` JNI 原生后端（`anabranch-aria2`）。
@@ -103,7 +103,7 @@ Result res = dl.download(Request.of("pkg.bin", new File("out/pkg.bin")), set, Li
 
 **文档的独立授权：** 由 CyberNova 原创并享有相应许可权、纳入官方文档站的文档内容，在保留原有效许可的同时，另行依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权，计划通过 [统一文档站](https://docs.cbnv.me/anabranch-core/) 集中发布。此项非排他性授权不扩展至软件代码、第三方材料或单独授权资产，不撤销或限制既有许可；授权范围与贡献要求见 [ASSETS_LICENSES.md](ASSETS_LICENSES.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-- **开源协议**：`anabranch-core` 核心库及 `aria2/` 纯 Java 胶水源码均以 [AGPL-3.0-only](LICENSE) 发布；包含编译产物 `.so` 的可选 `anabranch-aria2` 二进制 AAR 整体遵循 **GPL-3.0-or-later**，第三方许可清单与源码义务见 [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md)。
+- **开源协议**：`anabranch-core` 核心库及 `aria2/` 纯 Java 胶水源码均以 [Apache-2.0](LICENSE) 发布（版权与组合声明见 [`NOTICE`](NOTICE)）；包含编译产物 `.so` 的可选 `anabranch-aria2` 二进制 AAR 因静态链接 GNU aria2（`GPL-2.0-or-later` 含上游 OpenSSL 例外）等组件，**整体遵循 GPL-3.0-or-later** 分发（Apache-2.0 与 GPLv3 单向兼容），第三方许可清单与源码义务见 [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md)。
 - **无状态库边界**：本库采用净室设计并保持完全无状态——不内置镜像 URL 清单、不持久化全局配置、不承担压缩包解压或 APK 安装、不构建 UI 或前台服务；镜像一致性由调用方及所提供的 `Integrity` 摘要共同保证。
 
-- **附加条款与资产规则**：本项目依据 GNU AGPLv3 第 7 条适用 [`LICENSE-ADDITIONAL_TERMS-zh-CN.md`](LICENSE-ADDITIONAL_TERMS-zh-CN.md)（英文参考译文：[`LICENSE-ADDITIONAL_TERMS-en.md`](LICENSE-ADDITIONAL_TERMS-en.md)，以简体中文完整版正文为准），对来源陈述、修改标识、禁止冒充、扩展模块有条件附加许可及项目标识边界作出补充说明；工程落地参考见 [`IMPLEMENTATION-GUIDE.zh-en.md`](IMPLEMENTATION-GUIDE.zh-en.md)，人员署名、AI 辅助工具、上游/第三方代码及独立美术字体与标识资产综合清单见 [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md)。附加要求与第 9.5–9.6 款附加许可豁免均分别核实相应版权持有人有效授权，未取得该等授权的第三方或上游材料仍受其原有有效许可约束。
+- **署名与资产清单**：人员署名、AI 辅助工具、上游/第三方代码及独立美术字体与标识资产的综合清单见 [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md)；文档站自托管字体（SIL OFL 1.1）与 Anime.js（MIT）等第三方材料保留各自原有许可。提交贡献即适用仓库标准许可（核心与胶水为 Apache-2.0；可选 aria2 组合包为 GPL-3.0-or-later；纳入官方文档站的原创文档另行适用 CC BY-SA 4.0）。

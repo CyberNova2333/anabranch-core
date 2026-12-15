@@ -1,6 +1,6 @@
 #!/bin/bash
 # 从 pinned 的上游源码里**原样**抽出各组件的许可证与版权声明，供打进 AAR
-# （META-INF/licenses/）。GPL/AGPL 要求随分发附 License 副本；Apache-2.0、BSD、
+# （META-INF/licenses/）。GPL 要求随分发附 License 副本；Apache-2.0、BSD、
 # MIT 都要求二进制分发复制版权与许可声明——只有我们自己写的 NOTICES 汇总表
 # 不算数，原文必须在。
 #
@@ -49,16 +49,16 @@ take() { # take <组件目录> <源文件> [目标文件名]
     cp "$src" "$OUT/$comp/$name"
 }
 
-# 组合体依 AGPLv3 §13 与 GPLv3 兼容组合分发——附 GPLv3、AGPLv3 及附加条款全文
-take . "$GMP_SRC/COPYINGv3" GPL-3.0.txt
-take . "$ROOT/LICENSE" AGPL-3.0.txt
-take . "$ROOT/LICENSE-ADDITIONAL_TERMS-zh-CN.md"
-take . "$ROOT/LICENSE-ADDITIONAL_TERMS-en.md"
+# 组合包整体按 GPL-3.0-or-later 分发——附 GPLv3 全文、Apache-2.0 许可与 NOTICE 声明
+take . "$ROOT/licenses/GPL-3.0.txt"
+take . "$ROOT/LICENSE" Apache-2.0.txt
+take . "$ROOT/NOTICE"
+take . "$ROOT/ASSETS_LICENSES.md"
 
 take aria2   "$ARIA2_SRC/COPYING"                 # GPLv2 文本 + aria2 版权
 take aria2   "$ARIA2_SRC/LICENSE.OpenSSL"         # aria2 上游原有 OpenSSL 链接例外声明（原文保留）
 take wslay   "$ARIA2_SRC/deps/wslay/COPYING"      # MIT
-take OpenSSL "$OPENSSL_SRC/LICENSE.txt"           # Apache-2.0（OpenSSL 3.x，兼容 GPLv3/LGPLv3/AGPLv3）
+take OpenSSL "$OPENSSL_SRC/LICENSE.txt"           # Apache-2.0（OpenSSL 3.x，兼容 GPLv3/LGPLv3）
 take GnuTLS  "$GNUTLS_SRC/README.md"
 take GnuTLS  "$GNUTLS_SRC/COPYING.LESSERv2"
 take libtasn1 "$TASN1_SRC/README.md"
@@ -102,7 +102,7 @@ fi
 
 {
     echo "anabranch-aria2 · 静态链接组件的许可证与版权声明原文"
-    echo "组合体依 AGPLv3 §13 与 GPLv3 兼容组合分发（原 aria2 遵循 GPL-3.0-or-later，本项目胶水与 Java 侧遵循 AGPL-3.0-only）；组件清单与边界见 AAR 根目录的 THIRD-PARTY-NOTICES.md。"
+    echo "组合包整体按 GPL-3.0-or-later 分发（原 aria2 遵循 GPL-2.0-or-later 并保留上游 OpenSSL 链接例外；本项目胶水与 Java 侧遵循 Apache-2.0，与 GPLv3 单向兼容）；组件清单与边界见 AAR 根目录的 THIRD-PARTY-NOTICES.md。"
     echo "构建面：$( [ "${ARIA2_SLIM:-0}" = "1" ] && echo '裁剪（无 libxml2/SQLite/libssh2）' || echo '全量' )"
     echo
     ( cd "$OUT" && find . -type f ! -name INDEX.txt | sort | sed 's|^\./||' )

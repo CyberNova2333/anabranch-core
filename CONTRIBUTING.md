@@ -115,7 +115,8 @@ Maven Central 时再加，那时它才付出与成本相称的价值。
 
 ## 发布与许可
 
-- `anabranch-core`：AGPL-3.0-only。
+- `anabranch-core`：Apache-2.0；可选 `anabranch-aria2` 组合二进制整体按
+  GPL-3.0-or-later 分发（见 [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md)）。
 - 将来的 `anabranch-aria2` **必须是独立 artifact**——aria2 是 GPLv2+，静态链接后
   分发二进制有源码提供义务，不能让只用纯 Java 那条路的人被动继承。
 
@@ -128,17 +129,17 @@ Maven Central 时再加，那时它才付出与成本相称的价值。
 理由是读代码的人要的信息一点没少：他要知道的是「这个常量是拿真实故障换来的」，
 出处叫什么对他没有增量；而写上去之后，这个仓库就替别处做了它自己没做的宣告。
 
-## 贡献许可与附加条款约定 / Contribution Licensing & Additional Terms
+## 贡献许可约定 / Contribution licensing
 
-依据 `LICENSE-ADDITIONAL_TERMS-zh-CN.md`（v1.6.7-r4）第 1.7—1.9 款，向本项目提交拉取请求（PR）、补丁或其他贡献时，你须确认对所提交内容享有合法授权权利并同意按对应基础许可证（第一方原创代码为 [GNU AGPLv3](LICENSE)）提供。如你希望将个人享有版权的贡献纳入 [`LICENSE-ADDITIONAL_TERMS-zh-CN.md`](LICENSE-ADDITIONAL_TERMS-zh-CN.md)（英文参考：[`LICENSE-ADDITIONAL_TERMS-en.md`](LICENSE-ADDITIONAL_TERMS-en.md)，实施指南：[`IMPLEMENTATION-GUIDE.zh-en.md`](IMPLEMENTATION-GUIDE.zh-en.md)）适用范围，请在 PR 说明或可核实记录中**分别明确声明**对附加要求以及对第 9.5–9.6 款有条件附加许可的授权范围；未作明确声明的贡献将如实记为 `[附加条款：未发表意见]` 并按原适用基础许可证处理。引入第三方组件或附带独立图标、美术、字体资产的，须按 [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md) 如实登记来源、原始作者与有效许可原文。既有上游或第三方多许可组件（如内核 GPLv2、上游 MIT / Apache-2.0 / GPL-2.0-or-later 代码）保留其各自原有许可。
+向本项目提交拉取请求（PR）、补丁或其他贡献，即表示你对所提交内容享有合法授权权利，并按仓库标准许可提供贡献：第一方原创代码（核心库与 `aria2/` 胶水）为 [Apache-2.0](LICENSE)，可选 `anabranch-aria2` 组合二进制整体为 `GPL-3.0-or-later`。提交贡献不要求另行签署任何授权确认；贡献按上述既有许可分发，版权与组合声明见 [`NOTICE`](NOTICE)。引入第三方组件或附带独立图标、美术、字体资产的，须按 [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md) 如实登记来源、原始作者与有效许可原文。既有上游或第三方多许可组件保留其各自原有许可。
 
-Pursuant to Sections 1.7–1.9 of [`LICENSE-ADDITIONAL_TERMS-zh-CN.md`](LICENSE-ADDITIONAL_TERMS-zh-CN.md) (v1.6.7-r4; English reference: [`LICENSE-ADDITIONAL_TERMS-en.md`](LICENSE-ADDITIONAL_TERMS-en.md); implementation guide: [`IMPLEMENTATION-GUIDE.zh-en.md`](IMPLEMENTATION-GUIDE.zh-en.md)), submitting a pull request, patch, or other contribution confirms that you hold the requisite rights to license your submission under the applicable base license ([GNU AGPLv3](LICENSE) for first-party code). Express authorization for the Additional Requirements and for the conditional additional permission in Sections 9.5–9.6 is verified separately: please state your covered materials and consent scope explicitly in the PR or a verifiable record; submissions without an express verifiable statement are recorded as `[Additional terms: No recorded position]` and remain governed by their base license. Any third-party components or standalone artwork, fonts, or icons must be truthfully documented in [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md). Pre-existing upstream or third-party components retain their respective original licenses.
+Submitting a pull request, patch, or other contribution to this project confirms that you hold the requisite rights to license your submission under the repository's standard licenses: first-party original code (the core library and `aria2/` glue) under [Apache-2.0](LICENSE), with the optional `anabranch-aria2` combined binary as a whole under `GPL-3.0-or-later`. No separate authorization confirmation is required; contributions are distributed under these existing licenses, and copyright and combination notices live in [`NOTICE`](NOTICE). Any third-party components or standalone artwork, fonts, or icons must be truthfully documented in [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md). Pre-existing upstream or third-party components retain their respective original licenses.
 
 ## 文档独立授权 / Separate documentation license
 
-对于拟纳入官方文档站的原创文档贡献，贡献者应确认拥有相应许可权限，并在保留原有许可的同时，明确另行授予 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 许可。请在 PR 的文档授权项或其他可核实记录中列明授权材料及范围；未取得明确授权的贡献不得被标为已授权或纳入该 CC BY-SA 文档发布范围。对第三方材料，应说明来源、原始许可及可公开发布的依据。该确认不构成版权转让，不自动覆盖程序代码、代码示例、第三方材料或独立资产，也不等同于对 AGPL 附加要求或附加许可的同意。
+由 CyberNova 原创并纳入官方文档站的原创文档内容，在保留原有效许的同时，另行依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权，通过 [统一文档站](https://docs.cbnv.me/anabranch-core/) 集中发布。该非排他性授权不构成版权转让，不扩展至软件代码、代码示例、第三方材料或单独授权资产，也不撤销或限制既有许可。第三方材料的来源与许可按 [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md) 与上文贡献许可约定记录。
 
-For original documentation contributions intended for the official documentation site, contributors must hold the requisite rights and expressly grant a separate [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license while retaining existing grants. Identify the materials and scope in the PR documentation-license confirmation or another verifiable record. Materials without such authorization must not be marked as authorized or included in the CC BY-SA publication scope. Identify third-party sources, licenses and publication rights. This is not a copyright assignment, does not extend to software code, code examples, third-party materials or standalone assets, and is not consent to the AGPL additional requirements or additional permission.
+Original documentation content authored by CyberNova and included in the official documentation site is additionally licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) while retaining existing grants, for publication through the [central documentation site](https://docs.cbnv.me/anabranch-core/). This non-exclusive grant is not a copyright assignment, does not extend to software code, code examples, third-party materials, or separately licensed assets, and does not revoke or restrict any existing license. Third-party sources and licenses are recorded in [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md) under the contribution licensing terms above.
 
 文档源码仅在本项目维护；统一文档仓库仅接收经核验的构建产物。发现文档问题，请向本项目提交修复，不直接修改中央站点生成文件。
 

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.cbnv.me/anabranch-core/en/">Documentation Site</a> · <a href="https://anabranch-core.cbnv.me/en/">Policy replay</a> · <a href="LICENSE">AGPL-3.0-only</a>
+  <a href="https://docs.cbnv.me/anabranch-core/en/">Documentation Site</a> · <a href="https://anabranch-core.cbnv.me/en/">Policy replay</a> · <a href="LICENSE">Apache-2.0</a>
 </p>
 
 Zero-dependency multi-source segmented download library for **Java 8 and Android (`minSdk 21`)**: splits one file into byte ranges across mirrors with throughput-aware selection, per-chunk failover, cross-source resume, and SHA-256 verification, paired with an optional standalone `aria2` JNI backend (`anabranch-aria2`).
@@ -88,7 +88,7 @@ No. Both `src/io/anabranch/` and `aria2/` Java layers compile strictly with `jav
 Coordinates, GPG signing hooks, and `centralBundle` packaging live in `build.gradle.kts`, while publishing is a manual step documented in `docs/RELEASING.md`; confirm Central availability or build from `src/`.
 
 **4. Why is the optional `aria2` backend packaged separately from `anabranch-core`?**
-Upstream `libaria2` is GPLv2+, imposing GPLv3/AGPLv3 §13 combination and source-distribution obligations on compiled AARs; isolating `aria2/` keeps `anabranch-core` zero-weight and strictly `AGPL-3.0-only`.
+Upstream `libaria2` is GPLv2+, imposing GPLv3 combination and source-distribution obligations on compiled AARs; isolating `aria2/` keeps `anabranch-core` zero-weight and strictly `Apache-2.0`.
 
 ## Reading Paths
 
@@ -103,7 +103,7 @@ Upstream `libaria2` is GPLv2+, imposing GPLv3/AGPLv3 §13 combination and source
 
 **Separate documentation licensing:** Original documentation content included in the official documentation site for which CyberNova holds the necessary rights is additionally licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), for publication through the planned [central documentation site](https://docs.cbnv.me/anabranch-core/). This non-exclusive grant does not extend to software code, third-party materials, or separately licensed assets and does not revoke or restrict any existing license. See [ASSETS_LICENSES.md](ASSETS_LICENSES.md) and [CONTRIBUTING.md](CONTRIBUTING.md) for scope and contribution requirements.
 
-- **Licensing**: `anabranch-core` and Java glue under `aria2/src/` use [AGPL-3.0-only](LICENSE); compiled `anabranch-aria2` binary AAR distributions are licensed under **GPL-3.0-or-later** per [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md).
+- **Licensing**: `anabranch-core` and Java glue under `aria2/src/` use [Apache-2.0](LICENSE) (copyright and combination notices in [`NOTICE`](NOTICE)); compiled `anabranch-aria2` binary AAR distributions statically link GNU aria2 (`GPL-2.0-or-later` with the upstream OpenSSL exception) and are licensed under **GPL-3.0-or-later** as a combined package (Apache-2.0 is one-way compatible with GPLv3), per [`aria2/THIRD-PARTY-NOTICES.md`](aria2/THIRD-PARTY-NOTICES.md).
 - **Stateless boundary**: Designed clean-room without hard-coded URLs, persisted preferences, archive extraction/APK installation, or UI/foreground services; mirror equivalence is backed by caller-supplied `Integrity` digests.
 
-- **Additional Terms & Assets**: Pursuant to Section 7 of GNU AGPLv3, Covered Material is governed by [`LICENSE-ADDITIONAL_TERMS-zh-CN.md`](LICENSE-ADDITIONAL_TERMS-zh-CN.md) (English reference translation: [`LICENSE-ADDITIONAL_TERMS-en.md`](LICENSE-ADDITIONAL_TERMS-en.md); the Simplified Chinese Full Text prevails), setting forth provenance, modification marking, anti-impersonation, conditional permissive-extension exemptions, and project identifier boundaries; engineering guidance is provided in [`IMPLEMENTATION-GUIDE.zh-en.md`](IMPLEMENTATION-GUIDE.zh-en.md), and the unified four-section manifest of human authors, AI assistants, upstream/third-party code, and independent artwork, fonts, and project identifiers is maintained in [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md). Authorization for additional requirements and for Sections 9.5–9.6 additional permissions is verified separately per copyright holder; third-party or upstream materials remain governed by their existing valid licenses.
+- **Attribution & asset inventory**: The unified manifest of human authors, AI assistants, upstream/third-party code, and independent artwork, fonts, and project identifiers is maintained in [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md); documentation-site fonts (SIL OFL 1.1), Anime.js (MIT), and other third-party materials keep their original licenses. Submitting a contribution applies the repository's standard licenses (Apache-2.0 for the core and glue; GPL-3.0-or-later for the optional aria2 combined package; original documentation included in the official documentation site is additionally licensed under CC BY-SA 4.0).

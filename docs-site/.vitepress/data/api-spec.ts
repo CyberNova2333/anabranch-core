@@ -46,7 +46,7 @@ export const apiSpecZh: ApiCatalogSpec = {
       kind: 'CLASS',
       title: 'Downloader 协调器与 Request / Integrity 模型',
       signature: 'Downloader.newBuilder().build().download(req, sources, listener, cancel)',
-      auth: 'AGPL-3.0-only · 纯 Java 8 (--release 8)',
+      auth: 'Apache-2.0 · 纯 Java 8 (--release 8)',
       stability: '核心稳定 API',
       summary:
         '线程安全可复用协调器：按 SourceSet 与 Policy 调度多镜像并发分块，失败单块默认至多 6 次（2000ms 退避 + 60s 失败时间预算），配合 .part 与 anabranch-meta/2 实现跨源断点续传及逐块 SHA-256 校验。',
@@ -176,7 +176,7 @@ export const apiSpecEn: ApiCatalogSpec = {
   subtitle:
     'Interactive reference for the zero-dependency Java 8 / Android minSdk 21 segmented downloader (io.anabranch.*), Engine/Policy/Resolver SPIs, and optional GPL-3.0 aria2 JNI backend.',
   environments: [
-    { label: 'Core Artifact (AGPL-3.0-only)', value: 'io.github.cybernova2333:anabranch-core:0.1.0' },
+    { label: 'Core Artifact (Apache-2.0)', value: 'io.github.cybernova2333:anabranch-core:0.1.0' },
     { label: 'Optional aria2 AAR (GPL-3.0+)', value: 'io.github.cybernova2333:anabranch-aria2:0.1.0' },
   ],
   searchPlaceholder: 'Filter Downloader, SourceSet, Integrity, Policy, aria2…',
@@ -217,7 +217,7 @@ export const apiSpecEn: ApiCatalogSpec = {
       kind: 'CLASS',
       title: 'Downloader, Request & Integrity Contracts',
       signature: 'Downloader.newBuilder().build().download(req, sources, listener, cancel)',
-      auth: 'AGPL-3.0-only · Pure Java 8 (--release 8)',
+      auth: 'Apache-2.0 · Pure Java 8 (--release 8)',
       stability: 'Core Stable API',
       summary: 'Thread-safe multi-mirror chunk scheduler supporting 6 retries/chunk, 2000ms backoff, 60s failure-only budget, .part + anabranch-meta/2 resume, and per-chunk SHA-256 verification.',
       relatedLink: '/en/docs/contracts',

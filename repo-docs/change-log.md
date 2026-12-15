@@ -1,5 +1,14 @@
 # 指南变更记录
 
+## 2026-12-15：迁移第一方源码许可证至 Apache-2.0
+
+- 变更：将根目录 `LICENSE` 替换为标准 Apache License 2.0 完整原文，新增根目录 `NOTICE`（CyberNova 版权、`anabranch-core` 为 Apache-2.0；可选 `anabranch-aria2` AAR 因静态链接 GNU aria2（`GPL-2.0-or-later` 含上游 OpenSSL 例外）等组件，整个二进制组合包按 `GPL-3.0-or-later` 分发），并在 `licenses/GPL-3.0.txt` 随附完整 GNU GPLv3 原文；移除原 `LICENSE-ADDITIONAL_TERMS-zh-CN.md`、`LICENSE-ADDITIONAL_TERMS-en.md` 与 `IMPLEMENTATION-GUIDE.zh-en.md`。
+- 边界与说明：历史已发布版本仍按当时的 `AGPL-3.0-only` 及其附加条款有效，本次调整不溯及撤销既有授权。`meta.json` 改为 `Apache-2.0`；core Maven 发布元数据改 `Apache-2.0`、`anabranch-aria2` 保持 `GPL-3.0-or-later`；全仓第一方源码/脚本/测试/前端 SPDX 头统一改为 `Apache-2.0`；aria2 组合分发声明、对应源码包说明与公开回放许可清单同步改写（Apache-2.0 与 GPLv3 单向兼容，组合合法；core JAR 内不含 aria2）。
+- 按用户要求移除纯标准 LICENSE 仓库的二次授权确认机制：删除 `sync-assets-licenses` 工作流、同步脚本与镜像触发配置；PR 模板改为一行标准许可说明；`CONTRIBUTING.md`、`README`、`AGENTS.md` 改为标准贡献表述（提交贡献即适用仓库许可；文档站原创文档另行适用 CC BY-SA 4.0）；`ASSETS_LICENSES.md` 去除状态标签与 `AUTH` 授权确认表，仅保留客观的维护者、AI 工具、上游与第三方组件（含 aria2 组合包 GPL-3.0-or-later 边界）、字体/Anime.js 资产记录，并保留文档独立许可记录小节。
+- 引擎边界页与中英首页/契约页的许可表述同步更新；`repo-docs/modules/engine-and-aria2-boundary.md` 现按 `Apache-2.0` 描述 core 许可。
+
+Synced through 4f4a268f6a91978225095f7d613f37942d9983a5（重试契约、架构图元数据、混合密钥交换与签名指引系列提交后的工作树；本次许可证迁移随后落地）。
+
 ## 2026-12-04：登记已验收的公开回放入口
 
 - 演示源码为 `62b5339298efc9eca6a163268715a58fd6c7e2d0`；[原检查](https://github.com/CyberNova2333/anabranch-core/actions/runs/47168658682) 的 JDK 17/21 全套与复跑、aria2 真下载及提交信息检查全部成功；[完整 Pages 发布](https://github.com/CyberNova2333/anabranch-core/actions/runs/47169632426) 成功。

@@ -224,7 +224,7 @@ jobs:
             echo "Maven Central：\`io.github.cybernova2333:anabranch-core:${VERSION}\`（Central 部署 ${DEPLOYMENT_ID}）"
             if [ "$INCLUDE_ARIA2" = "true" ]; then
               echo
-              echo "anabranch-aria2：\`io.github.cybernova2333:anabranch-aria2:${VERSION}\`（AAR，组合体依 AGPLv3 §13 与 GPLv3 兼容组合分发：原 aria2 遵循 GPL-3.0-or-later，本项目胶水与 Java 侧遵循 AGPL-3.0-only）。"
+              echo "anabranch-aria2：\`io.github.cybernova2333:anabranch-aria2:${VERSION}\`（AAR，组合二进制整体按 GPL-3.0-or-later 分发：原 aria2 遵循 GPL-2.0-or-later 并保留上游 OpenSSL 链接例外，本项目胶水与 Java 侧遵循 Apache-2.0、与 GPLv3 单向兼容）。"
               echo "本 Release 附带其**对应源码包**（anabranch-aria2-*-corresponding-source*.tar.gz）：静态链接的全部上游 tarball + 该 commit 的胶水与构建脚本，见包内 README.txt 与 AAR 内 THIRD-PARTY-NOTICES.md。"
             fi
           } > release-notes.md
