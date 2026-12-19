@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "repository": "CyberNova2333/anabranch-core",
+  "visibility": "public",
+  "category": "library",
+  "description": "面向 Java 8 与 Android minSdk 21 的无第三方依赖多源分块下载库，支持镜像换源、有界重试、断点续传及调用方提供摘要时的校验；另有使用独立下载 API 的 aria2 JNI artifact。",
+  "topics": [
+    "android",
+    "java",
+    "multi-source",
+    "segmented-download",
+    "aria2",
+    "checksum",
+    "download-library",
+    "jni",
+    "resumable-download"
+  ],
+  "homepage": "https://anabranch-core.cbnv.me",
+  "license": "Apache-2.0",
+  "readme": {
+    "primary": "zh-CN",
+    "languages": [
+      "zh-CN",
+      "en"
+    ]
+  },
+  "docsSite": {
+    "path": "docs-site",
+    "url": "https://docs.cbnv.me/anabranch-core/"
+  },
+  "workflows": {
+    "ci": ".github/workflows/checks.yml",
+    "docsPages": ".github/workflows/docs-pages.yml"
+  }
+}

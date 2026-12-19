@@ -82,7 +82,7 @@ jobs:
           echo "复跑通过（共 $RERUNS 轮）"
 
   aria2-backend:
-    name: aria2 后端（宿主构建 + 真下载测试）
+    name: 运行下载后端测试
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.include_aria2_host }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -109,9 +109,9 @@ jobs:
         run: sh aria2/native/run-host-tests.sh
 
   commit-messages:
-    name: 提交信息
+    name: 校验提交信息
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       # 需要拿到 before..after 这一段的完整信息，所以不能浅克隆
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
